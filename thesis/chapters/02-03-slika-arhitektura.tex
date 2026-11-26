@@ -1,0 +1,122 @@
+\begin{figure}[htbp]
+  \centering
+  \pgfdeclarelayer{ozadje}
+  \pgfsetlayers{ozadje,main}
+  \linespread{1}\selectfont
+  \begin{tikzpicture}[
+      % gradniki
+      del/.style={draw, very thick, rounded corners=3pt, fill=gray!12, align=center,
+          font=\footnotesize, text width=27mm, minimum height=12mm},
+      st/.style={circle, fill=black, text=white, font=\scriptsize\bfseries,
+          inner sep=1.2pt, minimum size=4.2mm},
+      komp/.style={draw, rounded corners=2pt, fill=yellow!10, align=center,
+          font=\footnotesize, text width=24mm, minimum height=9mm},
+      shramba/.style={komp, double},
+      vir/.style={komp, rounded corners=6pt, dashed, text width=26mm, fill=white},
+      vloga/.style={komp, dashed, fill=white},
+      opis/.style={font=\scriptsize, inner sep=1.5pt, fill=white, align=center},
+      % vrste tokov
+      potek/.style={-{Stealth[length=2.6mm]}, line width=1.6pt, black!75},
+      podatki/.style={-{Stealth[length=2mm]}, thick, blue!70!black},
+      koda/.style={-{Stealth[length=2mm]}, thick, orange!85!black},
+      meta/.style={-{Stealth[length=2mm]}, thick, gray},
+      zanka/.style={-{Stealth[length=2mm]}, thick, dashed, red!75!black},
+    ]
+
+    % ---------------------------------------------------------------
+    % štirje deli poteka dela
+    \node[del] (p1) at (2.3,  0)   {začetek projekta};
+    \node[del] (p2) at (2.3, -2.1) {cevovod za inženiring značilk};
+    \node[del] (p3) at (2.3, -4.7) {eksperimentiranje};
+    \node[del] (p4) at (2.3, -7.3) {avtomatiziran cevovod strojnega učenja};
+    \foreach \p/\n in {p1/1, p2/2, p3/3, p4/4}
+      \node[st] at (\p.north west) {\n};
+
+    % C5 obdaja eksperimentiranje in avtomatiziran cevovod
+    \begin{pgfonlayer}{ozadje}
+      \node[draw, rounded corners=5pt, fill=yellow!10, inner xsep=1.5mm, inner ysep=2.5mm,
+        fit=(p3)(p4)] (c5) {};
+    \end{pgfonlayer}
+    \node[font=\scriptsize, anchor=north west, inner sep=1.5pt]
+      at ([yshift=-0.5mm]c5.south west) {\textbf{C5} infrastruktura za učenje};
+
+    % ---------------------------------------------------------------
+    % komponente
+    \node[vir]     (viri) at (6.9,  0)    {viri podatkov\\(surovi podatki)};
+    \node[shramba] (c4)   at (6.9, -2.1)  {\textbf{C4} shramba značilk};
+    \node[komp]    (c2)   at (6.9, -4.7)  {\textbf{C2} repozitorij izvorne kode};
+    \node[komp]    (c3)   at (6.9, -9.0)  {\textbf{C3} orkestracija poteka dela};
+    \node[vloga]   (raz)  at (6.9, -10.6) {razporejevalnik\\(sprožilec)};
+    \node[komp]    (c9)   at (6.9, -12.3) {\textbf{C9} spremljanje};
+
+    \node[komp]    (c1) at (10.6, -4.7)  {\textbf{C1} CI/CD};
+    \node[shramba] (c6) at (10.6, -6.95) {\textbf{C6} register modelov};
+    \node[shramba, anchor=north] (c7) at ([yshift=-1mm]c6.south)
+      {\textbf{C7} shramba metapodatkov};
+    \node[komp]    (c8) at (10.6, -12.3) {\textbf{C8} strežba modelov};
+
+    % ---------------------------------------------------------------
+    % zaporedje štirih delov
+    \draw[potek] (p1) -- (p2);
+    \draw[potek] (p2) -- (p3);
+    \draw[potek] (p3) -- (p4);
+
+    % podatki in značilke
+    \draw[podatki] (viri) -- node[opis, above] {analiza} (p1);
+    \draw[podatki] (viri.south west) -- (p2.north east);
+    \draw[podatki] (p2) -- node[opis, above] {značilke} (c4);
+    \draw[podatki] (c4.south west) -- (4.85, -3.3) -- (4.85, -6.35) -- (p4.north east);
+    \draw[podatki] (4.85, -4.35) -- ($(p3.east)+(0, 0.35)$);
+    \draw[podatki] (c4.east) -- (12.95, -2.1)
+      -- node[opis, sloped, pos=0.75] {nove značilke} (12.95, -12.45) -- ([yshift=-1.5mm]c8.east);
+
+    % koda, artefakti in modeli
+    \draw[koda] ([yshift=-2mm]p3.east) -- ([yshift=-2mm]c2.west);
+    \node[opis, fill=none, align=left, anchor=north west, text=orange!85!black] at (4.95, -5.12)
+      {koda za učenje\\in koda cevovoda};
+    \draw[koda] (c2) -- node[opis, above] {sproži} (c1);
+    \draw[koda] (c1.south west) -- node[opis, pos=0.22] {artefakti} (c3.north east);
+    \draw[koda] (c3.west) -- node[opis, above, sloped, pos=0.42] {usklajuje} (p4.south east);
+    \coordinate (o) at ([yshift=-2.5mm]c3.west);
+    \draw[koda] (o) -- (o -| 0.25, 0)
+      -- node[opis, sloped, pos=0.5] {usklajuje} (0.25, -2.4) -- ($(p2.west)+(0, -0.3)$);
+    \coordinate (m) at ([yshift=2.5mm]p4.east);
+    \draw[koda] (m) -- node[opis, above, pos=0.55] {model} (m -| c6.west);
+    \draw[koda] (c6) -- node[opis, right] {odobren\\model} (c1);
+    \draw[koda] (c1.east) -- (12.4, -4.7)
+      -- node[opis, sloped, pos=0.3] {namestitev} (12.4, -12.15) -- ([yshift=1.5mm]c8.east);
+    \draw[koda] (raz) -- node[opis, right] {sproži} (c3);
+    \node[opis, fill=none, align=right, anchor=east] (sp) at (4.6, -10.6) {urnik,\\novi podatki};
+    \draw[meta] (sp) -- (raz);
+
+    % metapodatki in opazovanje
+    \coordinate (q) at ([yshift=-3.5mm]p4.east);
+    \draw[meta] (q) -- node[opis, below, pos=0.55] {parametri, metrike} (q -| c7.west);
+    \draw[thick, gray] ([yshift=-5.5mm]p3.east) -| (4.4, 0 |- q);
+    \draw[meta] (c3.east) -| node[opis, pos=0.3, below] {metapodatki nalog} (c7.south);
+    \draw[meta] (c8) -- node[opis, above] {opazuje} (c9);
+    \node[opis, fill=none] (inf) at (6.9, -13.45) {infrastruktura, CI/CD, orkestracija};
+    \draw[meta] (inf) -- (c9);
+
+    % povratne zanke
+    \draw[zanka] (c9) -- node[opis, right] {odmik} (raz);
+    \draw[zanka] (c9.west) -- (-0.2, -12.3) -- (-0.2, -2.1) -- (p2.west);
+    \draw[zanka] (-0.2, -4.7) -- (p3.west);
+    \draw[zanka] ([xshift=9mm]p3.north) -- node[opis, right] {zahteve} ([xshift=9mm]p2.south);
+
+    % ---------------------------------------------------------------
+    % legenda
+    \begin{scope}[shift={(0.4, -14.3)}, font=\scriptsize]
+      \draw[potek]   (0, 0)      -- ++(0.7, 0) node[right, black] {deli poteka dela};
+      \draw[podatki] (4.3, 0)    -- ++(0.7, 0) node[right, black] {podatki in značilke};
+      \draw[koda]    (8.6, 0)    -- ++(0.7, 0) node[right, black] {koda in modeli};
+      \draw[meta]    (0, -0.5)   -- ++(0.7, 0) node[right, black] {metapodatki, opazovanje};
+      \draw[zanka]   (4.3, -0.5) -- ++(0.7, 0) node[right, black] {povratne zanke};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Arhitektura in potek dela MLOps.
+    Oštevilčeni sivi okvirji so štirje deli poteka dela, okvirji z oznakami C1--C9 pa tehnične
+    komponente.
+    Prirejeno po~\cite{Kreuzberger2023}.}
+  \label{slika:arhitektura-mlops}
+\end{figure}

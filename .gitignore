@@ -12,6 +12,8 @@
 
 thesis/main.pdf
 
+# Source PDFs
+thesis/viri/
 
 # Python
 __pycache__/

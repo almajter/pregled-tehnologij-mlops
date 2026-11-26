@@ -1,0 +1,42 @@
+\section{MLOps pri velikih jezikovnih modelih}
+\label{razdelek:llm}
+
+Veliki jezikovni modeli (angl.\ \textit{large language models}, LLM) zaradi svoje velikosti,
+visokih računskih zahtev in posebnosti uporabe prinašajo dodatne izzive, ki zahtevajo prilagoditev
+obstoječih praks MLOps.
+Te prilagoditve združuje pristop LLMOps (angl.\ \textit{Large Language Model Operations}), ki
+razširja MLOps, tako kot MLOps razširja DevOps.
+Zajema prakse in orodja, ki podpirajo fino prilagajanje, namestitev in spremljanje
+LLM~\cite{DiazDeArcaya2024}.
+V tem razdelku so opisane spremembe, ki jih LLM prinesejo v potek dela iz
+razdelka~\ref{razdelek:arhitektura}.
+
+LLM se običajno ne učijo od začetka, temveč izhajajo iz modela, vnaprej naučenega na splošnih
+podatkih, ki ga nato prilagodimo določeni nalogi ali področju~\cite{Hu2022}.
+Namesto izbire algoritma se zato izbere vnaprej naučen model, pri čemer se upoštevajo problemsko
+področje, razpoložljivi podatki, računski viri in želena uspešnost.
+Model je mogoče prilagoditi z inženiringom pozivov, s finim prilagajanjem ali z dopolnjevanjem
+pozivov s podatki iz zunanjih virov (angl.\ \textit{retrieval augmented generation},
+RAG)~\cite{DiazDeArcaya2024}.
+Fino prilagajanje vseh parametrov je pri velikih modelih manj izvedljivo, zato prilagajanje nizkega
+ranga (angl.\ \textit{low-rank adaptation}, LoRA) uteži osnovnega modela zamrzne in uči le majhne
+matrike, dodane v posamezne plasti.
+Naučene uteži LoRA so veliko manjše od celotnega modela, zato je mogoče med strežbo zamenjati le
+njih namesto vseh parametrov~\cite{Hu2022}.
+
+Pri LLM se cevovod za inženiring značilk spremeni v upravljanje podatkovnih zbirk besedil, ki jih
+je treba pred finim prilagajanjem pripraviti.
+Upravljanje različic podatkovnih zbirk omogoča sledenje spremembam podatkov, sodelovanje in
+ponovljivost poskusov~\cite{DiazDeArcaya2024}.
+
+Pri napovedovanju in klasifikaciji zadoščajo običajne metrike, besedilne odgovore pa je treba
+oceniti tudi po točnosti, tekočnosti, ustreznosti, relevantnosti, skladnosti in pristranskosti.
+Ker so vhodi in izhodi LLM obsežni, ročno vrednotenje pogosto ni izvedljivo, zato se uporabljajo
+samodejni sistemi, v katerih odgovore ocenjuje drug LLM~\cite{DiazDeArcaya2024}.
+
+Strežba LLM zahteva veliko računskih virov in je lahko draga~\cite{DiazDeArcaya2024}.
+Strežnik zato hkrati obdeluje več zahtev, pri čemer mora učinkovito upravljati pomnilnik za ključe
+in vrednosti mehanizma pozornosti (angl.\ \textit{key-value cache}), na primer z metodo
+PagedAttention, ki jo uporablja vLLM (razdelek~\ref{razdelek:strezba})~\cite{vLLMDocs}.
+Spremljanje poleg uspešnosti modela zajema tudi pozive in halucinacije ter operativne metrike, kot
+sta odzivni čas in število zahtev~\cite{DiazDeArcaya2024}.

@@ -1,0 +1,78 @@
+\section{Orkestracija cevovodov}
+\label{razdelek:orkestracija}
+
+Tehnologije za orkestracijo cevovodov sodijo h komponenti C3.
+Določajo zaporedje nalog in upoštevajo odvisnosti med njimi~\cite{Kreuzberger2023}.
+Apache Airflow, Kubeflow Pipelines in Argo Workflows se razlikujejo predvsem po načinu zapisa
+potekov dela in infrastrukturi, na kateri se izvajajo.
+Kubeflow Pipelines in Argo Workflows se izvajata v okolju Kubernetes
+(razdelek~\ref{razdelek:vsebniki}).
+
+\subsection{Apache Airflow}
+
+Apache Airflow je odprtokodna platforma za razvoj, razporejanje in nadzor izvajanja potekov
+dela.
+Poteki dela so v celoti zapisani v programskem jeziku Python, njihova struktura pa je predstavljena
+z grafom DAG, ki določa naloge in odvisnosti med njimi.
+Razporejevalnik sproža poteke dela in naloge predaja izvajalniku, stanje
+potekov dela in nalog pa se hrani v podatkovni bazi metapodatkov~\cite{AirflowDocs}.
+
+Airflow lahko poteke dela zaganja ob določenem času ali ob določenih dogodkih.
+Potek dela se lahko na primer samodejno zažene, ko drug potek dela posodobi podatkovno zbirko, od
+katere je odvisen~\cite{AirflowDocs}.
+Tako je mogoče ponovno učenje sprožiti ob razpoložljivosti novih podatkov (P6)~\cite{Kreuzberger2023}.
+Neuspešne naloge samodejno ponovno izvede do nastavljenega števila ponovitev, stanje vsake naloge
+pa beleži.
+V spletnem uporabniškem vmesniku lahko poteke dela pregledujemo, upravljamo in v njih odpravljamo
+napake~\cite{AirflowDocs}.
+
+Airflow se lahko povezuje s skoraj poljubnimi tehnologijami in se uporablja tudi za orkestracijo
+podatkovnih cevovodov in strojnega učenja, vključno z učenjem modelov.
+Naloge lahko izvajajo poljubno programsko kodo ali sprožijo delo v zunanjih sistemih, na primer
+obdelavo v ogrodju Spark ali prenos datotek med shrambami~\cite{AirflowDocs}.
+
+\subsection{Kubeflow Pipelines}
+
+Kubeflow Pipelines (KFP) je platforma za gradnjo in namestitev prenosljivih in razširljivih cevovodov
+strojnega učenja, ki se izvajajo v vsebnikih v okolju Kubernetes.
+V njej posamezne komponente povežemo v večstopenjske cevovode~\cite{KFPDocs}.
+
+Komponente in cevovodi se zapišejo s knjižnico KFP za Python (angl.\ \textit{KFP SDK}), ki jih
+prevede v datoteko YAML.
+Vsaka komponenta se izvede v svojem vsebniku, platforma pa med komponentami prenaša parametre in
+artefakte~\cite{KFPDocs}.
+
+Poleg tega KFP ponuja upravljanje, sledenje in prikaz cevovodov, zagonov in artefaktov ter ponovno
+uporabo obstoječih komponent.
+Neodvisne naloge izvaja vzporedno, s predpomnjenjem rezultatov pa
+preprečuje ponovno izvajanje že izvedenih korakov~\cite{KFPDocs}.
+Ker beleži zagone in artefakte posameznih korakov, ima KFP vgrajeno tudi shrambo metapodatkov
+(C7)~\cite{Kreuzberger2023}.
+Podrobnejše metapodatke učenja, kot so metrike po epohah in naučeni modeli, lahko naloga cevovoda
+zapiše tudi v MLflow (razdelek~\ref{razdelek:sledenje}).
+
+Cevovod je mogoče zagnati v uporabniškem vmesniku, prek knjižnice KFP SDK ali iz ukazne
+vrstice.
+Lahko ga zaženemo tudi kot ponavljajoči se zagon, ki nov zagon
+ustvari v rednih časovnih presledkih ali po urniku, zapisanem v obliki cron~\cite{KFPDocs}.
+S tem KFP prevzame vlogo razporejevalnika, ki ga arhitektura MLOps potrebuje za neprekinjeno
+učenje (P6)~\cite{Kreuzberger2023}.
+
+\subsection{Argo Workflows}
+
+Argo Workflows je odprtokodni pogon za poteke dela, ki vzporedne naloge izvaja v vsebnikih v okolju
+Kubernetes.
+Izveden je kot razširitev Kubernetes z lastnimi vrstami virov (angl.\ \textit{custom resource
+definition}, CRD), zato so poteki dela opredeljeni kot viri Kubernetes, vsak korak pa je
+vsebnik~\cite{ArgoWorkflows}.
+
+V Argo Workflows lahko potek dela zapišemo kot zaporedje korakov ali kot graf DAG z odvisnostmi med
+nalogami.
+Poleg tega podpira parametre, vhodne in izhodne artefakte posameznih korakov, ponovno izvajanje
+neuspešnih korakov in uporabniški vmesnik za prikaz in upravljanje potekov dela~\cite{ArgoWorkflows}.
+
+V primerjavi s KFP je Argo Workflows splošnejše orodje za orkestracijo procesov v okolju
+Kubernetes.
+Ni omejeno na cevovode strojnega učenja, temveč se uporablja tudi za obdelavo podatkov, avtomatizacijo
+infrastrukture in CI/CD.
+Uporabljajo ga tudi drugi projekti, med njimi KFP~\cite{ArgoWorkflows}.

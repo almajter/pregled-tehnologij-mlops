@@ -1,0 +1,69 @@
+\section{Infrastruktura za učenje}
+\label{razdelek:infrastruktura}
+
+Pri infrastrukturi za učenje (C5) je priporočljivo, da je razširljiva in porazdeljena, za kar se v
+praksi uporablja platforma Kubernetes ali njene distribucije~\cite{Kreuzberger2023}.
+Kubernetes strežnike poveže v gručo in nanje razporeja aplikacije v vsebnikih glede na njihove
+zahteve po procesorju in pomnilniku~\cite{KubernetesDocs}.
+V gruči tečejo tudi tehnologije za orkestracijo cevovodov (C3) in strežbo modelov (C8), zato je
+Kubernetes vmesni sloj med računskimi viri in tehnologijami MLOps.
+V tem razdelku so najprej opisani vsebniki in Kubernetes, nato pa še njegove distribucije.
+
+\subsection{Vsebniki in Kubernetes}
+\label{razdelek:vsebniki}
+
+Vsebniki aplikacijo zapakirajo skupaj z njenimi odvisnostmi, zato ta deluje enako v vsakem
+okolju.
+Ker si delijo operacijski sistem gostitelja, so manj zahtevni od navideznih strojev, ki vsak
+poganja svoj operacijski sistem~\cite{KubernetesDocs}.
+Vsebnik nastane iz vsebniške slike in se med delovanjem ne spreminja, saj se ob vsaki spremembi
+zgradi nova slika, iz katere se vsebnik ustvari znova~\cite{KubernetesDocs}.
+Učenje in strežba modela zato tečeta v enakem, vnaprej določenem okolju, kar podpira
+ponovljivost (P3).
+
+Kubernetes je odprtokodna platforma za upravljanje aplikacij v vsebnikih.
+Želeno stanje je opisano deklarativno, Kubernetes pa dejansko stanje sproti usklajuje z njim.
+Vsebnike razporedi na vozlišča glede na njihove zahteve po procesorju in pomnilniku, neuspešne
+vsebnike znova zažene ali zamenja, število primerkov aplikacije pa lahko samodejno prilagaja
+obremenitvi.
+Poleg stalno delujočih storitev, kot je strežba modela, upravlja tudi paketne naloge, kot je
+učenje modela.
+Kubernetes je mogoče razširiti brez spreminjanja njegove izvorne kode.
+Na tem temeljijo operatorji (angl.\ \textit{operators}), razširitve, ki z lastnimi vrstami virov
+upravljajo posamezne aplikacije~\cite{KubernetesDocs}.
+
+Kubernetes ne izvaja vnaprej določenega zaporedja nalog, temveč z neodvisnimi nadzornimi procesi
+dejansko stanje usklajuje z želenim, zato ne sodi h komponenti C3~\cite{KubernetesDocs}.
+Zaporedje nalog cevovoda določajo tehnologije za orkestracijo
+(razdelek~\ref{razdelek:orkestracija}), ki posamezne naloge izvajajo kot vsebnike v gruči.
+
+Kubernetes grafične procesne enote (GPU) podpira prek vtičnikov naprav (angl.\ \textit{device
+plugin}), ki jih zagotavljajo proizvajalci GPU~\cite{KubernetesDocs}.
+
+\subsection{Red Hat OpenShift in OKD}
+\label{razdelek:openshift}
+
+Red Hat OpenShift je distribucija Kubernetes, ki mu dodaja zmožnosti za uporabo v
+podjetjih.
+Ker sam Kubernetes ne določa zahtev na ravni platforme in postopka namestitve, OpenShift vključuje
+operacijski sistem Red Hat Enterprise Linux CoreOS, namenjen izvajanju vsebnikov, poenostavljeno
+namestitev gruče in samodejne posodobitve.
+Platformo upravljajo operatorji, ki operacijski sistem in nadzorne komponente gruče posodabljajo
+samodejno.
+OpenShift dodaja tudi spletno konzolo, orodje za ukazno vrstico \texttt{oc} ter izboljšave omrežja,
+avtentikacije, zbiranja dnevnikov in spremljanja~\cite{OpenShiftDocs}.
+
+OKD je skupnostna distribucija Kubernetes, ki poganja Red Hat OpenShift.
+Do različice 3 je bil OKD izvorni projekt (angl.\ \textit{upstream}) OpenShifta, od različice 4 pa
+sta OKD in OpenShift sestrski distribuciji.
+OKD ne potrebuje dostopnega ključa (angl.\ \textit{pull secret}), ki ga zahteva OpenShift, saj so vse
+njegove vsebniške slike dostopne brez dodatne avtentikacije.
+Večina komponent OKD od različice 4.16 temelji na CentOS Stream, prosto dostopnem izvornem projektu
+operacijskega sistema RHEL, na katerem temelji tudi operacijski sistem vozlišč CentOS Stream
+CoreOS.
+OKD prav tako dopolnjuje Kubernetes z orodji za razvoj in upravljanje, med drugim z vgrajenim
+registrom vsebniških slik, spremljanjem na osnovi Prometheusa in katalogom
+operatorjev~\cite{OKD}.
+
+Le minimalno delujočo gručo Kubernetes, brez dodatkov, kot sta nadzorna plošča in spremljanje,
+postavi orodje kubeadm~\cite{KubernetesDocs}.

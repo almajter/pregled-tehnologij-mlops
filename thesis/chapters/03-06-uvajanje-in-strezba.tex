@@ -1,0 +1,76 @@
+\section{Namestitev in strežba modelov}
+\label{razdelek:strezba}
+
+Namestitev in strežba modelov vključujeta pripravo modelov za uporabo v aplikacijah ter zagotavljanje
+vmesnikov za sklepanje.
+Tehnologije v tem razdelku sodijo h komponenti za strežbo modelov (C8)~\cite{Kreuzberger2023}.
+BentoML, KServe in vLLM ponujajo različne načine priprave in upravljanja storitev za sklepanje.
+KServe pri namestitvi uporablja vsebnike in Kubernetes (razdelek~\ref{razdelek:vsebniki}), BentoML
+pa iz storitev gradi vsebniške slike.
+
+\subsection{BentoML}
+
+BentoML je odprtokodna knjižnica za Python, namenjena razvoju storitev za sklepanje z modeli
+strojnega učenja.
+Z njo iz programske kode modela pripravimo programski vmesnik REST, pri čemer vhode in izhode
+določajo tipi v jeziku Python~\cite{BentoMLDocs}.
+
+BentoML povezuje modele z lastno poslovno logiko in programskimi vmesniki.
+Podpira poljubna ogrodja strojnega učenja ter povezovanje več modelov v večstopenjske
+cevovode~\cite{BentoMLDocs}.
+
+BentoML gradi ponovljive vsebniške slike Docker, ki jih lahko namestimo v poljubno
+okolje.
+Uporablja se lahko samostojno ali kot del širše infrastrukture, na primer v gruči
+Kubernetes.
+Za strežbo LLM lahko uporablja vLLM in ponuja programski vmesnik, združljiv z vmesnikom
+OpenAI~\cite{BentoMLDocs}.
+
+Zaradi osredotočenosti na razvoj storitev je primeren predvsem za primere, ki zahtevajo
+prilagodljiv programski vmesnik in povezovanje modelov z aplikacijsko logiko.
+
+\subsection{KServe}
+
+KServe je odprtokodna platforma za namestitev in strežbo napovednih in generativnih modelov v okolju
+Kubernetes~\cite{KServeDocs}.
+
+Platforma razširja Kubernetes z lastnimi vrstami virov (CRD), med katerimi je osrednji
+InferenceService.
+V njem se deklarativno opredelijo oblika modela, njegova lokacija v shrambi in različica izvajalnega
+okolja~\cite{KServeDocs}.
+
+KServe podpira različna ogrodja in formate modelov, med drugim TensorFlow, PyTorch, scikit-learn,
+XGBoost in ONNX, za katere ponuja vnaprej pripravljena izvajalna
+okolja.
+InferenceService samodejno prilagaja število primerkov in ga pri napovednih modelih lahko zmanjša
+tudi na nič, poleg tega pa skrbi za omrežni dostop in preverjanje stanja storitve.
+Podpira tudi postopno namestitev nove različice (angl.\ \textit{canary rollout}) in testiranje
+A/B.
+KServe podpira tudi modele, shranjene v formatu MLflow, pri čemer InferenceService model naloži
+neposredno iz shrambe, na katero kaže njegova lokacija~\cite{KServeDocs}.
+Ker MLflow modele hrani v shrambi artefaktov (razdelek~\ref{razdelek:sledenje}), je za namestitev nove
+različice dovolj, da v InferenceService spremenimo lokacijo modela.
+To lahko samodejno izvede cevovod za neprekinjeno namestitev, ki iz registra modelov prevzame
+model, pripravljen za produkcijo, in ga namesti v strežbo~\cite{Kreuzberger2023}
+(razdelek~\ref{razdelek:cicd}).
+Za generativne modele lahko kot zaledje uporablja vLLM, LLM pa so dostopni prek programskega
+vmesnika, združljivega z vmesnikom OpenAI~\cite{KServeDocs}.
+
+\subsection{vLLM}
+
+vLLM je odprtokodna knjižnica za sklepanje in strežbo LLM.
+Pomnilnik za ključe in vrednosti mehanizma pozornosti učinkovito upravlja z metodo PagedAttention,
+prihajajoče zahteve pa sproti združuje v pakete~\cite{vLLMDocs}.
+Zahteve sprejema prek strežnika z vmesnikom, združljivim z vmesnikom OpenAI, podpira pa modele,
+objavljene na Hugging Face, ter GPU NVIDIA in AMD.
+Poleg osnovnega modela lahko streže tudi adapterje LoRA, ki jih naloži ob zagonu strežnika ali med
+delovanjem.
+Zahteva izbere adapter z imenom modela, zato lahko en primerek osnovnega modela hkrati streže več
+fino prilagojenih različic.
+Podpira tudi kvantizirane modele, ki na račun manjše natančnosti porabijo manj pomnilnika, zato
+lahko večje modele poganjamo na širšem naboru naprav~\cite{vLLMDocs}.
+
+BentoML se osredotoča na razvoj in pripravo storitev za sklepanje, KServe pa zagotavlja
+infrastrukturo za njihovo namestitev in upravljanje v okolju Kubernetes.
+Orodji se lahko tudi dopolnjujeta, saj lahko storitve, pripravljene z BentoML, kot vsebniške slike
+namestimo v gručo Kubernetes~\cite{BentoMLDocs}.

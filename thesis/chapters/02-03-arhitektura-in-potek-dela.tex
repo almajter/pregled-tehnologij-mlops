@@ -1,0 +1,66 @@
+\section{Arhitektura in potek dela MLOps}
+\label{razdelek:arhitektura}
+
+Tehnične komponente C1--C9 se povežejo v potek dela, ki je v splošnem razdeljen na štiri dele, in
+sicer na začetek projekta, cevovod za inženiring značilk, eksperimentiranje in avtomatiziran
+cevovod strojnega učenja.
+Potek dela ni strogo zaporeden, saj se ugotovitve iz eksperimentiranja in spremljanja modela prek
+povratnih zank vračajo v prejšnje stopnje~\cite{Kreuzberger2023}.
+Slika~\ref{slika:arhitektura-mlops} prikazuje arhitekturo in potek dela.
+
+\input{chapters/02-03-slika-arhitektura}
+
+Arhitektura ni vezana na določene tehnologije, zato lahko za vsak primer izberemo tiste, ki mu
+najbolj ustrezajo~\cite{Kreuzberger2023}.
+Pregled teh tehnologij po komponentah je podan v poglavju~\ref{poglavje:tehnologije}.
+
+Projekt se začne s poslovnim problemom, ki bi ga bilo mogoče rešiti s strojnim učenjem.
+Nato se zasnuje arhitektura sistema in izberejo tehnologije, poslovni cilj pa se prevede v problem
+strojnega učenja, na primer v klasifikacijo ali regresijo.
+Sledi ugotavljanje, katere podatke problem zahteva in kje so na voljo, ob prvem pregledu pa se
+preverita tudi njihova porazdelitev in kakovost~\cite{Kreuzberger2023}.
+
+Na podlagi začetne analize podatkov nastanejo pravila, ki določajo, kako naj se podatki očistijo in
+katere značilke naj se izračunajo.
+Po teh pravilih cevovod za inženiring značilk iz surovih podatkov pripravi značilke, ki jih model
+potrebuje za učenje.
+Cevovod pridobi surove podatke iz njihovih virov, jih očisti in preoblikuje v uporabno obliko, iz
+njih izračuna nove značilke in te shrani v shrambo značilk.
+Pravila se sproti izboljšujejo glede na povratne informacije iz eksperimentiranja in iz spremljanja
+nameščenega modela~\cite{Kreuzberger2023}.
+
+Eksperimentiranje izhaja iz značilk v shrambi, zahteve za morebitne spremembe podatkov pa se prek
+povratne zanke vrnejo v cevovod za inženiring značilk.
+Podatki se nato pripravijo, preverijo in razdelijo na učno in testno množico.
+Izbereta se algoritem in hiperparametri, ki bodo predvidoma dali najboljše rezultate, model pa se
+nauči na učni množici.
+Učenje in vrednotenje se z različnimi nastavitvami ponavljata, dokler metrike ne pokažejo dobrih
+rezultatov.
+To ponavljanje imenujemo inženiring modela, njegov cilj pa je najti algoritem in hiperparametre, s
+katerimi je model najuspešnejši.
+Na koncu se koda za učenje in koda avtomatiziranega cevovoda strojnega učenja potrdita v
+repozitorij izvorne kode, vsaka potrditev pa samodejno sproži komponento CI/CD, ki zgradi artefakte
+z nalogami cevovoda, jih testira in shrani~\cite{Kreuzberger2023}.
+
+Shranjene artefakte uporablja avtomatiziran cevovod strojnega učenja, ki deluje na infrastrukturi
+za učenje, njegove naloge pa usklajuje komponenta za orkestracijo poteka dela.
+Vsaka naloga lahko teče v ločenem okolju, na primer v vsebniku, in iz shrambe pridobi artefakte, ki
+jih potrebuje.
+Po zagonu cevovod brez ročnih posegov iz shrambe značilk pridobi ustrezno različico značilk,
+podatke pripravi in jih razdeli na učno in testno množico.
+Nato model nauči na novih podatkih z algoritmom in hiperparametri, izbranimi pri eksperimentiranju,
+ga ovrednoti in shrani v register modelov.
+Shramba metapodatkov za vsak zagon učenja zapiše uporabljene parametre in dosežene metrike, za vsak
+nov model pa še njegovo različico in stanje, na primer, ali je pripravljen za
+namestitev~\cite{Kreuzberger2023}.
+
+Ko je model odobren za namestitev, komponenta CI/CD sproži cevovod za neprekinjeno namestitev, ki
+model in kodo za strežbo zgradi, testira in namesti.
+Komponenta za strežbo modelov nato z modelom napoveduje na novih podatkih, komponenta za
+spremljanje pa medtem neprekinjeno opazuje uspešnost modela in infrastrukturo.
+Ko je presežen določen prag, na primer ob nizki točnosti napovedi, se informacija prek povratnih
+zank vrne v eksperimentiranje, v cevovod za inženiring značilk ali k razporejevalniku.
+Ponovno učenje se lahko sproži po urniku ali ob novih podatkih, samodejno pa tudi takrat, ko
+komponenta za spremljanje zazna odmik podatkov.
+V vseh teh primerih razporejevalnik znova zažene avtomatiziran cevovod, ki model nauči na novih
+podatkih~\cite{Kreuzberger2023}.

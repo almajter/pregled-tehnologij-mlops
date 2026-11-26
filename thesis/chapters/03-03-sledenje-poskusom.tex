@@ -1,0 +1,82 @@
+\section{Sledenje poskusom in upravljanje modelov}
+\label{razdelek:sledenje}
+
+Orodja za sledenje poskusom beležijo parametre, metrike in
+rezultate posameznih zagonov, sistemi za upravljanje modelov pa skrbijo za njihovo shranjevanje,
+upravljanje različic in organizacijo.
+Prva sodijo h komponenti C7 (shramba metapodatkov), drugi pa h komponenti C6 (register
+modelov).
+Oboje pogosto združuje ena platforma, na primer MLflow~\cite{Kreuzberger2023} ali Weights \& Biases
+(W\&B).
+
+\subsection{MLflow}
+
+MLflow je odprtokodna platforma za upravljanje življenjskega cikla modelov strojnega učenja.
+MLflow vključuje več komponent, med katerimi sta sledenju poskusom in upravljanju modelov namenjeni
+MLflow Tracking in MLflow Model Registry~\cite{MLflowDocs}.
+
+MLflow Tracking beleži parametre, metrike in artefakte, ki nastanejo med zagoni
+poskusov.
+Vsak zagon je predstavljen kot samostojen zapis, povezan s pripadajočim
+poskusom.
+Uporabniki lahko v spletnem vmesniku pregledujejo rezultate, primerjajo zagone in jih iščejo glede
+na vrednosti parametrov ali metrik~\cite{MLflowDocs}.
+
+Podatki o poskusih se lahko shranjujejo lokalno ali na strežniku za sledenje, 
+ki omogoča sodelovanje več uporabnikov.
+Strežnik lahko metapodatke zagonov hrani v podatkovni bazi, kot je PostgreSQL, večje datoteke pa v
+shrambi artefaktov, kot je Amazon S3.
+Strežnik lahko posreduje tudi zahteve za artefakte, zato odjemalci datoteke shranjujejo in
+pridobivajo brez neposrednega dostopa do shrambe.
+MLflow zagotavlja tudi programske vmesnike za beleženje podatkov neposredno iz programske kode za
+učenje modelov~\cite{MLflowDocs}.
+
+MLflow Model Registry je centraliziran register modelov.
+V njem se shranjujejo posamezne različice modelov skupaj z metapodatki, vsaka različica pa je
+povezana z zagonom, v katerem je nastala.
+Različicam lahko dodelimo oznake (angl.\ \textit{tag}), na primer o stanju preverjanja pred
+namestitvijo.
+Vzdevek (angl.\ \textit{alias}) je spremenljiv sklic na izbrano različico, zato aplikacije ali
+postopki namestitve do modela dostopajo prek vzdevka, za zamenjavo različice pa je treba vzdevek le
+dodeliti drugi različici~\cite{MLflowDocs}.
+
+Povezava med komponentama Tracking in Model Registry omogoča prehod od primerjave rezultatov
+poskusov do organiziranega upravljanja modelov, pripravljenih za nadaljnje preverjanje ali
+namestitev~\cite{MLflowDocs}.
+MLflow tako združuje komponenti C6 in C7~\cite{Kreuzberger2023}.
+Beleženje poteka prek programskega vmesnika~\cite{MLflowDocs}, zato ga lahko kliče tudi naloga
+avtomatiziranega cevovoda, ki model nauči~\cite{Kreuzberger2023} (razdelek~\ref{razdelek:orkestracija}).
+Metapodatki ročnih poskusov in samodejnih ponovnih učenj se tako hranijo na istem mestu.
+
+Novejše različice MLflow podpirajo tudi aplikacije, ki temeljijo na LLM.
+Zanje ponujajo sledenje izvajanju pozivov in klicev orodij, vrednotenje z
+LLM v vlogi sodnika ter upravljanje različic predlog pozivov~\cite{MLflowDocs}.
+
+\subsection{Weights \& Biases}
+
+W\&B je platforma za sledenje poskusom in upravljanje modelov strojnega učenja.
+Komponenta W\&B Experiments beleži hiperparametre, metrike, sistemske metrike in druge podatke,
+povezane s posameznimi zagoni učenja modelov.
+Zbrani podatki so dostopni prek spletnega uporabniškega vmesnika, ki omogoča interaktivno
+vizualizacijo rezultatov in primerjavo različnih zagonov.
+Komponenta W\&B Sweeps samodejno išče ustrezne kombinacije hiperparametrov, na primer z mrežnim,
+naključnim ali bayesovskim iskanjem~\cite{WandbDocs}.
+
+Za upravljanje modelov in drugih artefaktov W\&B ponuja komponenti W\&B Artifacts in W\&B Registry.
+Prva upravlja različice podatkovnih zbirk, modelov in drugih datotek, ki so vhodi ali izhodi
+zagonov.
+Druga je centraliziran register, v katerem lahko organiziramo različice modelov in drugih
+artefaktov, jim dodeljujemo oznake ter sledimo njihovemu izvoru in zgodovini
+sprememb~\cite{WandbDocs}.
+
+W\&B je na voljo kot upravljana storitev v oblaku ali za namestitev v lastni
+infrastrukturi.
+Pri lastni namestitvi sta vzdrževanje in nadgradnja infrastrukture v celoti na strani
+uporabnika.
+Odjemalska knjižnica je odprtokodna, za nekatere funkcije platforme pa je
+potrebna komercialna licenca~\cite{WandbDocs}.
+
+MLflow je odprtokoden, zato lahko infrastrukturo za sledenje poskusom in upravljanje modelov
+vzpostavimo sami.
+Pri W\&B je na voljo še samodejno iskanje hiperparametrov, proizvajalec pa za hiter začetek
+priporoča upravljano storitev v oblaku~\cite{WandbDocs}.

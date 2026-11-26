@@ -1,0 +1,60 @@
+\section{Upravljanje izvorne kode in CI/CD}
+\label{razdelek:cicd}
+
+Repozitorij izvorne kode (komponenta C2) hrani programsko kodo modelov, nalog cevovoda in storitev
+za strežbo, komponenta CI/CD (C1) pa skrbi za gradnjo, testiranje, dostavo in namestitev.
+Ob spremembi kode v repozitoriju samodejno sproži gradnjo, testiranje in dostavo.
+Pri MLOps se poleg aplikacij gradijo tudi vsebniške slike nalog cevovoda, sam cevovod strojnega
+učenja in storitve za strežbo modelov~\cite{Kreuzberger2023} (razdelek~\ref{razdelek:arhitektura}).
+V tem razdelku so opisani sistem Git, orodje CI/CD GitHub Actions in orodje za neprekinjeno
+dostavo Argo CD.
+
+\subsection{Git}
+
+Git je porazdeljen sistem za upravljanje različic, pri katerem ima vsak razvijalec lokalno kopijo
+celotnega repozitorija skupaj z zgodovino sprememb.
+Spremembe se shranjujejo kot potrditve, vzporedni razvoj pa poteka v
+ločenih vejah, ki se nato združijo~\cite{ProGit}.
+Repozitorije Git gostijo storitve, kot so GitHub, GitLab, Bitbucket in Gitea.
+Več razvijalcem omogočajo potrjevanje in združevanje sprememb, kar podpira sodelovanje
+(P5)~\cite{Kreuzberger2023}.
+Na Git se opira tudi orodje za upravljanje različic podatkov DVC, lakeFS pa njegove koncepte
+prenaša na raven podatkovne shrambe (razdelek~\ref{razdelek:podatki}).
+
+\subsection{GitHub Actions}
+
+GitHub Actions je platforma CI/CD, vgrajena v storitev GitHub.
+Poteki dela so zapisani v datotekah YAML v mapi
+\texttt{.github/\allowbreak workflows} repozitorija.
+Potek dela sproži dogodek v repozitoriju, na primer potrditev ali zahtevek za združitev, lahko pa
+se zažene tudi po urniku, s klicem programskega vmesnika REST ali ročno.
+Sestavljen je iz opravil, ki se izvajajo vzporedno ali v vrstnem redu glede
+na odvisnosti, vsako opravilo pa je zaporedje korakov.
+Opravila se izvajajo na strežnikih, ki jih zagotavlja GitHub, ali na
+lastni infrastrukturi~\cite{GitHubActions}.
+
+V arhitekturi MLOps lahko GitHub Actions ob potrditvi preveri in testira kodo, zgradi vsebniške
+slike nalog cevovoda in cevovod KFP prevede v datoteko YAML.
+Ker ga je mogoče sprožiti tudi prek programskega vmesnika, ga lahko zažene drug sistem, na primer
+komponenta za spremljanje.
+
+\subsection{Argo CD}
+
+GitOps je pristop k upravljanju sistemov, pri katerem je želeno stanje sistema zapisano
+deklarativno in shranjeno z različicami v repozitoriju Git~\cite{ArgoCD}.
+
+Argo CD je deklarativno orodje za neprekinjeno dostavo v okolje Kubernetes, ki deluje po pristopu
+GitOps.
+Kot vir želenega stanja uporablja repozitorij Git z manifesti Kubernetes, ki so lahko zapisani
+kot datoteke YAML ali pripravljeni z orodjema Helm in Kustomize.
+Želeno stanje neprekinjeno primerja z dejanskim stanjem v gruči ter odstopanja prikaže ali jih
+samodejno odpravi s sinhronizacijo.
+Ker je vsaka različica konfiguracije shranjena v repozitoriju, se lahko sistem vrne na katero koli
+prejšnjo različico~\cite{ArgoCD}.
+
+V arhitekturi MLOps lahko Argo CD namešča platformo, na primer strežnik MLflow, Kubeflow Pipelines in
+storitve za strežbo, pa tudi posodobitve modelov.
+Orodje za neprekinjeno integracijo tako zgradi in preizkusi artefakte ter novo različico zapiše v
+repozitorij z manifesti, Argo CD pa jo nato samodejno namesti.
+Vsaka sprememba nameščenega modela je s tem zabeležena kot potrditev v repozitoriju, kar
+podpira upravljanje različic (P4) in sledljivost~\cite{Kreuzberger2023}.

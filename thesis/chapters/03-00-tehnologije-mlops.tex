@@ -1,0 +1,71 @@
+\chapter{Tehnologije MLOps}
+\label{poglavje:tehnologije}
+
+Tehnične komponente C1--C9 so opisane splošno, z zmožnostmi, ki jih mora zagotavljati sistem MLOps,
+ne pa s konkretnimi tehnologijami.
+V praksi lahko zanje uporabimo različne odprtokodne in komercialne tehnologije, pri čemer lahko
+ena tehnologija združuje več komponent hkrati, na primer Kubeflow Pipelines kot orkestrator
+poteka dela (C3) z vgrajeno shrambo metapodatkov (C7) ali MLflow s shrambo metapodatkov (C7) in
+registrom modelov (C6).
+Posamezna komponenta pa je lahko sestavljena tudi iz več tehnologij, ki se medsebojno dopolnjujejo, 
+na primer Prometheus in Grafana pri spremljanju delovanja (C9).
+Kubernetes je med komponentami naveden pri infrastrukturi za učenje (C5), na njem pa delujejo še
+tehnologije drugih komponent, na primer cevovodi Kubeflow (C3) in strežba modelov
+(C8).
+Podatki za učenje lahko prihajajo tudi neposredno iz običajne podatkovne shrambe, upravljanje
+različic (P4) pa velja za podatke, modele in kodo~\cite{Kreuzberger2023}.
+Za različice podatkov zunaj shrambe značilk med komponentami C1--C9 ni posebne komponente.
+Take različice upravljata orodji DVC~\cite{DVCDocs} in lakeFS~\cite{LakeFSDocs}, ki sta
+zato v tabeli označeni pri komponenti C4 z zvezdico.
+
+V tem poglavju so opisane izbrane tehnologije, razdelki pa si sledijo od infrastrukture, na kateri
+tečejo ostale tehnologije, do upravljanja podatkov, sledenja poskusom, upravljanja izvorne kode in
+CI/CD, orkestracije cevovodov ter strežbe in spremljanja modelov.
+Pregled tehnologij po tehničnih komponentah C1--C9 je podan v
+tabeli~\ref{tabela:tehnologije-komponente}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l|c|ccccccccc}
+    Tehnologija & Razdelek & C1 & C2 & C3 & C4 & C5 & C6 & C7 & C8 & C9 \\
+    \hline
+    Kubernetes           & \ref{razdelek:infrastruktura} &  &  &  &  & $\checkmark$ &  &  &  &  \\
+    OpenShift, OKD       & \ref{razdelek:infrastruktura} &  &  &  &  & $\checkmark$ &  &  &  &  \\
+    \hline
+    DVC                  & \ref{razdelek:podatki} &  &  &  & $\checkmark^{*}$ &  &  &  &  &  \\
+    lakeFS               & \ref{razdelek:podatki} &  &  &  & $\checkmark^{*}$ &  &  &  &  &  \\
+    Feast                & \ref{razdelek:podatki} &  &  &  & $\checkmark$ &  &  &  &  &  \\
+    \hline
+    MLflow               & \ref{razdelek:sledenje} &  &  &  &  &  & $\checkmark$ & $\checkmark$ &  &  \\
+    W\&B                 & \ref{razdelek:sledenje} &  &  &  &  &  & $\checkmark$ & $\checkmark$ &  &  \\
+    \hline
+    Git                  & \ref{razdelek:cicd} &  & $\checkmark$ &  &  &  &  &  &  &  \\
+    GitHub Actions       & \ref{razdelek:cicd} & $\checkmark$ &  &  &  &  &  &  &  &  \\
+    Argo CD              & \ref{razdelek:cicd} & $\checkmark$ &  &  &  &  &  &  &  &  \\
+    \hline
+    Apache Airflow       & \ref{razdelek:orkestracija} &  &  & $\checkmark$ &  &  &  &  &  &  \\
+    Kubeflow Pipelines   & \ref{razdelek:orkestracija} &  &  & $\checkmark$ &  &  &  & $\checkmark$ &  &  \\
+    Argo Workflows       & \ref{razdelek:orkestracija} &  &  & $\checkmark$ &  &  &  &  &  &  \\
+    \hline
+    BentoML              & \ref{razdelek:strezba} &  &  &  &  &  &  &  & $\checkmark$ &  \\
+    KServe               & \ref{razdelek:strezba} &  &  &  &  &  &  &  & $\checkmark$ &  \\
+    vLLM                 & \ref{razdelek:strezba} &  &  &  &  &  &  &  & $\checkmark$ &  \\
+    \hline
+    Evidently            & \ref{razdelek:spremljanje} &  &  &  &  &  &  &  &  & $\checkmark$ \\
+    Prometheus           & \ref{razdelek:spremljanje} &  &  &  &  &  &  &  &  & $\checkmark$ \\
+    Grafana              & \ref{razdelek:spremljanje} &  &  &  &  &  &  &  &  & $\checkmark$ \\
+  \end{tabular}
+  \caption{Pregled tehnologij po tehničnih komponentah MLOps.
+    Zvezdica označuje orodji za upravljanje različic podatkov.}
+  \label{tabela:tehnologije-komponente}
+\end{table}
+
+\input{chapters/03-01-infrastruktura}
+\input{chapters/03-02-upravljanje-podatkov-in-znacilk}
+\input{chapters/03-03-sledenje-poskusom}
+\input{chapters/03-04-izvorna-koda-in-cicd}
+\input{chapters/03-05-orkestracija-cevovodov}
+\input{chapters/03-06-uvajanje-in-strezba}
+\input{chapters/03-07-spremljanje-delovanja}
