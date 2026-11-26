@@ -6,7 +6,7 @@ websocket:
   manager: ""
   redis:
     enabled: false
-openaiBaseApiUrl: http://vllm-qwen-engine-service/v1
+openaiBaseApiUrl: http://vllm-gams-engine-service/v1
 openaiApiKeyExistingSecret: vllm-api-key
 openaiApiKeyExistingSecretKey: VLLM_API_KEY
 extraEnvVars:

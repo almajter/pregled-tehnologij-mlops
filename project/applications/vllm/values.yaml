@@ -5,36 +5,21 @@ servingEngineSpec:
     secretName: vllm-api-key
     secretKey: VLLM_API_KEY
   modelSpec:
-    - name: qwen
+    - name: gams
       repository: vllm/vllm-openai
       tag: v0.31.0
-      modelURL: Qwen/Qwen2.5-0.5B-Instruct
-      modelRevision: 7ae557604adf67be50417f59c2c2f167def9a775
+      modelURL: cjvt/GaMS-9B-Instruct
+      modelRevision: 292744023fa0b7ccc7ae2c3c885a67468e49fa03
       requestCPU: 2
-      requestMemory: 8Gi
+      requestMemory: 16Gi
       requestGPU: 1
-      pvcStorage: 10Gi
-      initContainer:
-        name: adapter
-        image: ghcr.io/astral-sh/uv:0.13.6-python3.12-trixie-slim
-        command: ["sh", "-c"]
-        args:
-          - rm -rf /data/loras && uvx --from mlflow-skinny==3.16.0 mlflow artifacts download --run-id ce61ee02ac0a4deea41499a7eacd5443 --artifact-path adapter --dst-path /data/loras
-        env:
-          - name: MLFLOW_TRACKING_URI
-            value: https://mlflow.apps.okd.alters.si
-          - name: HOME
-            value: /tmp
-          # presigned url points to seaweedfs-all-in-one, only resolves in mlops
-          - name: MLFLOW_ENABLE_PROXY_MULTIPART_DOWNLOAD
-            value: "false"
-        mountPvcStorage: true
+      pvcStorage: 40Gi
       vllmConfig:
-        gpuMemoryUtilization: 0.25
+        gpuMemoryUtilization: 0.55
+        maxModelLen: 4096
         extraArgs:
-          - --enable-lora
-          - --lora-modules
-          - socratic=/data/loras/adapter
+          - --quantization
+          - fp8
       env:
         - name: HOME
           value: /data
@@ -54,4 +39,4 @@ extraObjects:
         termination: edge
       to:
         kind: Service
-        name: vllm-qwen-engine-service
+        name: vllm-gams-engine-service
