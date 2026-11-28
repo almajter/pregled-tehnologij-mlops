@@ -1,0 +1,9 @@
+stages:
+  generate:
+    cmd: uv run --env-file .env generate.py
+    deps:
+      - generate.py
+    outs:
+      - train.jsonl
+      - val.jsonl
+      - test.jsonl

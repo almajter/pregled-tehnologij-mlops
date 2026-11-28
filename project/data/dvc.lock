@@ -1,0 +1,22 @@
+schema: '2.0'
+stages:
+  generate:
+    cmd: uv run --env-file .env generate.py
+    deps:
+    - path: generate.py
+      hash: md5
+      md5: 6b45af4bb4d2877295091d329c789352
+      size: 1491
+    outs:
+    - path: test.jsonl
+      hash: md5
+      md5: 499e768f62a17abd1c846e83c5f3fe76
+      size: 16961
+    - path: train.jsonl
+      hash: md5
+      md5: a5ab7fdf9ef14e23119c97207b4690cf
+      size: 1298
+    - path: val.jsonl
+      hash: md5
+      md5: b0bdf5a024e7056ba8661aa428741297
+      size: 396

@@ -21,6 +21,7 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
+.env
 
 # Kubeflow Pipelines (compiled from pipeline.py)
 pipeline.yaml
