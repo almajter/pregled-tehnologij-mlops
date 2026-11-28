@@ -20,3 +20,8 @@ Kako dodati novo aplikacijo? Nova mapa z obema datotekama, push, Sync v Argo CD.
     oc create secret generic vllm-api-key -n model-serving \
       --from-literal=VLLM_API_KEY=$(openssl rand -hex 24)
 
+Pipeline v `kubeflow` kliče vLLM, zato potrebuje kopijo istega ključa (Secret se bere samo iz svojega namespace):
+
+    oc create secret generic vllm-api-key -n kubeflow \
+      --from-literal=VLLM_API_KEY=$(oc extract secret/vllm-api-key -n model-serving --keys=VLLM_API_KEY --to=-)
+
