@@ -31,6 +31,8 @@ extraObjects:
     metadata:
       name: vllm
       namespace: model-serving
+      annotations:
+        haproxy.router.openshift.io/timeout: 10m
     spec:
       host: vllm.apps.okd.alters.si
       port:

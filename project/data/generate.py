@@ -7,7 +7,7 @@ import os
 from openai import OpenAI
 
 TEACHER_MODEL = "cjvt/GaMS-9B-Instruct"
-N, N_TRAIN, N_VAL = 100, 10, 2
+N, N_TRAIN, N_VAL = 650, 500, 50
 
 PROMPT = """Pripravljaš učne primere za sokratskega tutorja. Tutor učencu nikoli ne pove odgovora, ampak ga vodi, da do odgovora pride sam.
 
