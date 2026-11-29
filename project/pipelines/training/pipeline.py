@@ -42,6 +42,7 @@ def train(
     learning_rate: float,
     mlflow_uri: str,
     train_data: Input[Dataset],
+    val_data: Input[Dataset],
     adapter: Output[Model],
 ) -> str:
     import mlflow
@@ -50,10 +51,14 @@ def train(
     from peft import LoraConfig
     from trl import SFTConfig, SFTTrainer
 
-    dataset = load_dataset("json", data_files=train_data.path, split="train")
+    files = {"train": train_data.path, "val": val_data.path}
+    dataset = load_dataset("json", data_files=files)
     dataset = dataset.map(
-        lambda row: {"prompt": row["messages"][:1], "completion": row["messages"][1:]},
-        remove_columns=["messages"],
+        lambda row: {
+            "prompt": [{"role": "user", "content": row["question"]}],
+            "completion": [{"role": "assistant", "content": row["answer"]}],
+        },
+        remove_columns=["question", "answer"],
     )
 
     mlflow.set_tracking_uri(mlflow_uri)
@@ -63,12 +68,14 @@ def train(
             {
                 "model_name": model_name,
                 "model_revision": model_revision,
-                "train_examples": len(dataset),
+                "train_examples": len(dataset["train"]),
+                "val_examples": len(dataset["val"]),
             }
         )
         trainer = SFTTrainer(
             model=model_name,
-            train_dataset=dataset,
+            train_dataset=dataset["train"],
+            eval_dataset=dataset["val"],
             peft_config=LoraConfig(
                 r=lora_rank,
                 lora_alpha=lora_rank * 2,
@@ -80,6 +87,7 @@ def train(
                 num_train_epochs=epochs,
                 learning_rate=learning_rate,
                 model_init_kwargs={"revision": model_revision, "dtype": torch.bfloat16},
+                eval_strategy="epoch",
                 save_strategy="no",
                 report_to="mlflow",
             ),
@@ -111,22 +119,23 @@ def socratic_tutor(
         },
     )
 
-    # train_task = train(
-    #     model_name=model_name,
-    #     model_revision=model_revision,
-    #     lora_rank=lora_rank,
-    #     epochs=epochs,
-    #     learning_rate=learning_rate,
-    #     mlflow_uri=mlflow_uri,
-    #     train_data=data_task.outputs["train_data"],
-    # )
-    # train_task.set_accelerator_type("nvidia.com/gpu").set_accelerator_limit(1)
-    # train_task.set_memory_request("8Gi").set_cpu_request("2")
-    # train_task.set_caching_options(False)
-    # # pip: externally-managed-environment
-    # train_task.set_env_variable("PIP_BREAK_SYSTEM_PACKAGES", "1")
-    # # PermissionError: '/.triton'
-    # train_task.set_env_variable("HOME", "/tmp")
+    train_task = train(
+        model_name=model_name,
+        model_revision=model_revision,
+        lora_rank=lora_rank,
+        epochs=epochs,
+        learning_rate=learning_rate,
+        mlflow_uri=mlflow_uri,
+        train_data=data_task.outputs["train_data"],
+        val_data=data_task.outputs["val_data"],
+    )
+    train_task.set_accelerator_type("nvidia.com/gpu").set_accelerator_limit(1)
+    train_task.set_memory_request("8Gi").set_cpu_request("2")
+    train_task.set_caching_options(False)
+    # pip: externally-managed-environment
+    train_task.set_env_variable("PIP_BREAK_SYSTEM_PACKAGES", "1")
+    # PermissionError: '/.triton'
+    train_task.set_env_variable("HOME", "/tmp")
 
 
 compiler.Compiler().compile(socratic_tutor, "pipeline.yaml")
