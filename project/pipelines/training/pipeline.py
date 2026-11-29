@@ -229,7 +229,7 @@ Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
 
 @dsl.pipeline
 def socratic_tutor(
-    data_rev: str = "f7daa01cb4db348ca3d2fa2b91589bd1d74972bb",
+    data_rev: str = "data-v2",
     model_name: str = "cjvt/GaMS-2B-Instruct",
     model_revision: str = "fb96f72240bfb9d339b3f49a512aaa8e298e72e4",
     lora_rank: int = 16,
