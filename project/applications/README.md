@@ -25,3 +25,9 @@ Pipeline v `kubeflow` kliče vLLM, zato potrebuje kopijo istega ključa (Secret 
     oc create secret generic vllm-api-key -n kubeflow \
       --from-literal=VLLM_API_KEY=$(oc extract secret/vllm-api-key -n model-serving --keys=VLLM_API_KEY --to=-)
 
+Pipeline bere podatke z `dvc get`, zato potrebuje kopijo ključev za S3 v `kubeflow`:
+
+    oc create secret generic seaweedfs-s3-credentials -n kubeflow \
+      --from-literal=AWS_ACCESS_KEY_ID=$(oc extract secret/seaweedfs-s3-credentials -n mlops --keys=AWS_ACCESS_KEY_ID --to=-) \
+      --from-literal=AWS_SECRET_ACCESS_KEY=$(oc extract secret/seaweedfs-s3-credentials -n mlops --keys=AWS_SECRET_ACCESS_KEY --to=-)
+
