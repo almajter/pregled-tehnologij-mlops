@@ -29,7 +29,11 @@ resp = client.chat.completions.create(
     max_tokens=300,
     response_format={"type": "json_schema", "json_schema": {"name": "example", "schema": SCHEMA}},
 )
-examples = [json.loads(choice.message.content) for choice in resp.choices]
+examples = [
+    json.loads(choice.message.content)
+    for choice in resp.choices
+    if choice.finish_reason == "stop"
+]
 
 splits = {
     "train": examples[:N_TRAIN],
