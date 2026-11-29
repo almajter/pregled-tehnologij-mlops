@@ -41,13 +41,18 @@ def train(
     epochs: int,
     learning_rate: float,
     mlflow_uri: str,
+    data_rev: str,
     train_data: Input[Dataset],
     val_data: Input[Dataset],
     adapter: Output[Model],
 ) -> str:
+    import hashlib
+
     import mlflow
     import torch
     from datasets import load_dataset
+    from mlflow.data.http_dataset_source import HTTPDatasetSource
+    from mlflow.data.meta_dataset import MetaDataset
     from peft import LoraConfig
     from trl import SFTConfig, SFTTrainer
 
@@ -68,10 +73,21 @@ def train(
             {
                 "model_name": model_name,
                 "model_revision": model_revision,
+                "data_rev": data_rev,
                 "train_examples": len(dataset["train"]),
                 "val_examples": len(dataset["val"]),
             }
         )
+        repo = "https://github.com/almajter/pregled-tehnologij-mlops"
+        source = HTTPDatasetSource(f"{repo}/blob/{data_rev}/project/data/dvc.lock")
+        for name, artifact, context in [
+            ("train", train_data, "training"),
+            ("val", val_data, "validation"),
+        ]:
+            with open(artifact.path, "rb") as f:
+                md5 = hashlib.md5(f.read()).hexdigest()
+            dataset_info = MetaDataset(source, name=name, digest=md5)
+            mlflow.log_input(dataset_info, context=context)
         trainer = SFTTrainer(
             model=model_name,
             train_dataset=dataset["train"],
@@ -126,6 +142,7 @@ def socratic_tutor(
         epochs=epochs,
         learning_rate=learning_rate,
         mlflow_uri=mlflow_uri,
+        data_rev=data_rev,
         train_data=data_task.outputs["train_data"],
         val_data=data_task.outputs["val_data"],
     )
