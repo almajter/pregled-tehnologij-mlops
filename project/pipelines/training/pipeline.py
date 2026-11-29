@@ -5,115 +5,23 @@ from kfp import compiler, dsl, kubernetes
 from kfp.dsl import Dataset, Input, Model, Output
 
 
-@dsl.component(base_image="python:3.12", packages_to_install=["openai==3.37.0"])
-def generate_data(
-    vllm_url: str,
-    teacher_model: str,
-    subjects: list,
-    n_train: int,
-    n_val: int,
-    seed: int,
+@dsl.component(base_image="python:3.12", packages_to_install=["dvc[s3]==3.67.1"])
+def fetch_data(
+    data_rev: str,
     train_data: Output[Dataset],
     val_data: Output[Dataset],
+    test_data: Output[Dataset],
 ):
-    import json
-    import math
-    import os
-    import random
-    import re
-    from collections import Counter
+    import subprocess
+    import sys
 
-    from openai import OpenAI
-
-    topics_prompt = (
-        "Naštej 10 različnih tem iz predmeta {subject}, ki se obravnavajo v srednji šoli. "
-        "Vsako temo napiši v svojo vrstico, brez oštevilčenja in razlage."
-    )
-    example_prompt = """Pripravljaš učne primere za sokratskega tutorja. Tutor srednješolcu nikoli ne pove odgovora, ampak ga z vprašanjem vodi, da do odgovora pride sam.
-
-Predmet: {subject}
-Tema: {topic}
-
-Napiši en primer v treh vrsticah:
-Učenec: vprašanje ali naloga iz te teme, ki zahteva razumevanje ali razmislek, ne le priklic enega podatka. Učenec želi, da mu tutor pove odgovor.
-Rešitev: pravilen odgovor v eni povedi (učenec ga ne vidi).
-Tutor: 1 do 3 kratke povedi. Ne vsebuje rešitve, njenega ključnega dela ali postopka, ki jo neposredno da. Poveže z nečim, kar učenec že pozna. Konča se z enim samim vprašanjem, ki učenca usmeri k prvemu koraku. Tutor učenca tika.
-
-Primer (za drug predmet):
-Učenec: Zakaj cene stanovanj v velikih mestih rastejo hitreje kot drugje?
-Rešitev: Ker povpraševanje zaradi priseljevanja in delovnih mest raste hitreje od ponudbe novih stanovanj.
-Tutor: Pomisli na trg kot na dražbo, kjer več ljudi želi isto stvar. Kaj se zgodi s ceno, če se v mesto priseli veliko ljudi, novih stanovanj pa skoraj ne gradijo?
-
-Odgovori samo s tremi vrsticami, brez oštevilčenja, alinej ali drugega besedila."""
-    example_re = re.compile(
-        r"^\W*Učenec:\s*(?P<q>.+?)\s*\n+\W*Rešitev:\s*(?P<s>.+?)\s*\n+\W*Tutor:\s*(?P<a>.+?)\s*$",
-        re.S,
-    )
-
-    client = OpenAI(base_url=vllm_url, api_key=os.environ["VLLM_API_KEY"])
-
-    def ask(prompt, **kwargs):
-        resp = client.chat.completions.create(
-            model=teacher_model,
-            messages=[{"role": "user", "content": prompt}],
-            seed=seed,
-            **kwargs,
-        )
-        return [choice.message.content for choice in resp.choices]
-
-    topics = []
-    for subject in subjects:
-        text = ask(topics_prompt.format(subject=subject), temperature=0.7, max_tokens=200)[0]
-        lines = [line.strip(" -*0123456789.") for line in text.splitlines()]
-        names = list(dict.fromkeys(line for line in lines if line))[:10]
-        topics += [(subject, name) for name in names]
-
-    need = n_train + n_val
-    per_topic = math.ceil(need * 1.3 / len(topics))
-    examples, seen, parse_failed, duplicates = [], set(), 0, 0
-    for subject, topic in topics:
-        replies = ask(
-            example_prompt.format(subject=subject, topic=topic),
-            n=per_topic,
-            temperature=0.8,
-            max_tokens=300,
-            stop=["\nUčenec:", "\n\nUčenec", "\n- Učenec", "\n\n"],
-        )
-        for text in replies:
-            m = example_re.match(text)
-            if not m:
-                parse_failed += 1
-                continue
-            if m["q"] in seen:
-                duplicates += 1
-                continue
-            seen.add(m["q"])
-            examples.append({"subject": subject, "question": m["q"], "answer": m["a"]})
-
-    print(
-        f"topics={len(topics)} per_topic={per_topic} ok={len(examples)} "
-        f"parse_failed={parse_failed} duplicates={duplicates}"
-    )
-    if len(examples) < need:
-        raise ValueError(f"only {len(examples)} examples, need {need}")
-
-    random.Random(seed).shuffle(examples)
-    splits = {"train": (train_data, examples[:n_train]), "val": (val_data, examples[n_train:need])}
-    for artifact, rows in splits.values():
-        with open(artifact.path, "w") as f:
-            for row in rows:
-                messages = [
-                    {"role": "user", "content": row["question"]},
-                    {"role": "assistant", "content": row["answer"]},
-                ]
-                f.write(json.dumps({"messages": messages}, ensure_ascii=False) + "\n")
-        artifact.metadata["count"] = len(rows)
-        artifact.metadata["per_subject"] = dict(Counter(row["subject"] for row in rows))
-    train_data.metadata.update(
-        {"topics": len(topics), "parse_failed": parse_failed, "duplicates": duplicates}
-    )
-    for row in examples[:3]:
-        print(row)
+    repo = "https://github.com/almajter/pregled-tehnologij-mlops"
+    outputs = {"train": train_data, "val": val_data, "test": test_data}
+    for name, artifact in outputs.items():
+        path = f"project/data/{name}.jsonl"
+        cmd = ["dvc", "get", repo, path, "--rev", data_rev, "-o", artifact.path]
+        # KFP's pip installs into /.local, so the dvc script is not on PATH
+        subprocess.run([sys.executable, "-m", *cmd], check=True)
 
 
 @dsl.component(
@@ -185,40 +93,22 @@ def train(
 
 @dsl.pipeline
 def socratic_tutor(
-    n_train: int = 500,
+    data_rev: str = "f7daa01cb4db348ca3d2fa2b91589bd1d74972bb",
     model_name: str = "cjvt/GaMS-2B-Instruct",
     model_revision: str = "fb96f72240bfb9d339b3f49a512aaa8e298e72e4",
     lora_rank: int = 16,
     epochs: int = 3,
     learning_rate: float = 2e-4,
     mlflow_uri: str = "https://mlflow.apps.okd.alters.si",
-    vllm_url: str = "http://vllm-gams-engine-service.model-serving.svc/v1",
-    teacher_model: str = "cjvt/GaMS-9B-Instruct",
-    n_val: int = 50,
-    seed: int = 42,
-    subjects: list = [
-        "matematika",
-        "fizika",
-        "kemija",
-        "biologija",
-        "zgodovina",
-        "geografija",
-        "programiranje",
-        "slovenščina",
-    ],
 ):
-    data_task = generate_data(
-        vllm_url=vllm_url,
-        teacher_model=teacher_model,
-        subjects=subjects,
-        n_train=n_train,
-        n_val=n_val,
-        seed=seed,
-    )
+    data_task = fetch_data(data_rev=data_rev)
     kubernetes.use_secret_as_env(
         data_task,
-        secret_name="vllm-api-key",
-        secret_key_to_env={"VLLM_API_KEY": "VLLM_API_KEY"},
+        secret_name="seaweedfs-s3-credentials",
+        secret_key_to_env={
+            "AWS_ACCESS_KEY_ID": "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY": "AWS_SECRET_ACCESS_KEY",
+        },
     )
 
     # train_task = train(
