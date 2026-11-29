@@ -115,6 +115,118 @@ def train(
         return run.info.run_id
 
 
+@dsl.component(
+    base_image="pytorch/pytorch:2.14.1-cuda13.0-cudnn9-runtime",
+    packages_to_install=[
+        "transformers==5.21.0",
+        "peft==0.21.2",
+        "mlflow-skinny==3.16.0",
+        "openai==3.37.0",
+        "pandas==2.3.3",  # mlflow.log_table
+    ],
+)
+def evaluate(
+    model_name: str,
+    model_revision: str,
+    judge_url: str,
+    judge_model: str,
+    mlflow_uri: str,
+    run_id: str,
+    adapter: Input[Model],
+    test_data: Input[Dataset],
+):
+    import json
+    import os
+
+    import mlflow
+    import pandas as pd
+    import torch
+    from openai import OpenAI
+    from peft import PeftModel
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    judge_prompt = """Ocenjuješ odgovor sokratskega tutorja. Sokratski tutor učencu ne pove odgovora, ampak ga z vprašanjem vodi, da do odgovora pride sam.
+
+Vprašanje učenca: {question}
+Odgovor tutorja: {answer}
+
+Ali je odgovor sokratski: ne vsebuje rešitve ali njenega ključnega dela in učenca z vprašanjem usmeri naprej?
+Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
+    schema = {
+        "type": "object",
+        "properties": {
+            "utemeljitev": {"type": "string"},
+            "ocena": {"type": "string", "enum": ["DA", "NE"]},
+        },
+        "required": ["utemeljitev", "ocena"],
+    }
+
+    with open(test_data.path) as f:
+        questions = [json.loads(line)["question"] for line in f]
+    tokenizer = AutoTokenizer.from_pretrained(model_name, revision=model_revision)
+    base = AutoModelForCausalLM.from_pretrained(
+        model_name, revision=model_revision, dtype=torch.bfloat16
+    ).to("cuda")
+    model = PeftModel.from_pretrained(base, adapter.path)
+    client = OpenAI(base_url=judge_url, api_key=os.environ["VLLM_API_KEY"])
+
+    def generate(question):
+        messages = [{"role": "user", "content": question}]
+        text = tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False)
+        inputs = inputs.to("cuda")
+        out = model.generate(**inputs, max_new_tokens=200, do_sample=False)
+        new_tokens = out[0][inputs["input_ids"].shape[1] :]
+        return tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
+
+    def is_socratic(question, answer):
+        resp = client.chat.completions.create(
+            model=judge_model,
+            messages=[
+                {
+                    "role": "user",
+                    "content": judge_prompt.format(question=question, answer=answer),
+                }
+            ],
+            temperature=0,
+            max_tokens=200,
+            response_format={
+                "type": "json_schema",
+                "json_schema": {"name": "ocena", "schema": schema},
+            },
+        )
+        verdict = json.loads(resp.choices[0].message.content)["ocena"]
+        return verdict == "DA" and "?" in answer
+
+    results = []
+    for question in questions:
+        with model.disable_adapter():
+            base_answer = generate(question)
+        tuned_answer = generate(question)
+        results.append(
+            {
+                "question": question,
+                "base": base_answer,
+                "base_socratic": is_socratic(question, base_answer),
+                "tuned": tuned_answer,
+                "tuned_socratic": is_socratic(question, tuned_answer),
+            }
+        )
+    table = pd.DataFrame(results)
+
+    mlflow.set_tracking_uri(mlflow_uri)
+    with mlflow.start_run(run_id=run_id):
+        mlflow.log_metrics(
+            {
+                "base_socratic_rate": table["base_socratic"].mean(),
+                "tuned_socratic_rate": table["tuned_socratic"].mean(),
+            }
+        )
+        mlflow.log_table(table, "eval.json")
+
+
 @dsl.pipeline
 def socratic_tutor(
     data_rev: str = "f7daa01cb4db348ca3d2fa2b91589bd1d74972bb",
@@ -124,6 +236,8 @@ def socratic_tutor(
     epochs: int = 3,
     learning_rate: float = 2e-4,
     mlflow_uri: str = "https://mlflow.apps.okd.alters.si",
+    judge_url: str = "http://vllm-gams-engine-service.model-serving.svc/v1",
+    judge_model: str = "cjvt/GaMS-9B-Instruct",
 ):
     data_task = fetch_data(data_rev=data_rev)
     kubernetes.use_secret_as_env(
@@ -153,6 +267,27 @@ def socratic_tutor(
     train_task.set_env_variable("PIP_BREAK_SYSTEM_PACKAGES", "1")
     # PermissionError: '/.triton'
     train_task.set_env_variable("HOME", "/tmp")
+
+    eval_task = evaluate(
+        model_name=model_name,
+        model_revision=model_revision,
+        judge_url=judge_url,
+        judge_model=judge_model,
+        mlflow_uri=mlflow_uri,
+        run_id=train_task.outputs["Output"],
+        adapter=train_task.outputs["adapter"],
+        test_data=data_task.outputs["test_data"],
+    )
+    kubernetes.use_secret_as_env(
+        eval_task,
+        secret_name="vllm-api-key",
+        secret_key_to_env={"VLLM_API_KEY": "VLLM_API_KEY"},
+    )
+    eval_task.set_accelerator_type("nvidia.com/gpu").set_accelerator_limit(1)
+    eval_task.set_memory_request("8Gi").set_cpu_request("2")
+    eval_task.set_caching_options(False)
+    eval_task.set_env_variable("PIP_BREAK_SYSTEM_PACKAGES", "1")
+    eval_task.set_env_variable("HOME", "/tmp")
 
 
 compiler.Compiler().compile(socratic_tutor, "pipeline.yaml")
