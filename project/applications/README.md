@@ -31,3 +31,13 @@ Pipeline bere podatke z `dvc get`, zato potrebuje kopijo ključev za S3 v `kubef
       --from-literal=AWS_ACCESS_KEY_ID=$(oc extract secret/seaweedfs-s3-credentials -n mlops --keys=AWS_ACCESS_KEY_ID --to=-) \
       --from-literal=AWS_SECRET_ACCESS_KEY=$(oc extract secret/seaweedfs-s3-credentials -n mlops --keys=AWS_SECRET_ACCESS_KEY --to=-)
 
+## Tutor v vLLM
+
+Engine `tutor` v `vllm/values.yaml` streže verzijo modela `socratic-tutor` iz MLflow, zapisano v `models:/socratic-tutor/<verzija>`. Init container adapter prenese ob zagonu poda.
+
+- Nova verzija: v MLflow premakni alias `production` na novo verzijo, isto številko vpiši v `vllm/values.yaml`, commit in Sync.
+- GPU: `gams` in `tutor` zasedeta oba time-slicing slota, zato pred zagonom cevovoda `tutor` ugasni, po koncu ga prižgi nazaj. Vmes je `vllm` v Argo CD OutOfSync.
+
+      oc scale deployment/vllm-tutor-deployment-vllm -n model-serving --replicas=0
+      oc scale deployment/vllm-tutor-deployment-vllm -n model-serving --replicas=1
+
