@@ -23,6 +23,41 @@ servingEngineSpec:
       env:
         - name: HOME
           value: /data
+    - name: tutor
+      repository: vllm/vllm-openai
+      tag: v0.31.0
+      modelURL: cjvt/GaMS-2B-Instruct
+      modelRevision: fb96f72240bfb9d339b3f49a512aaa8e298e72e4
+      replicaCount: 1
+      requestCPU: 2
+      requestMemory: 8Gi
+      requestGPU: 1
+      pvcStorage: 20Gi
+      initContainer:
+        name: download-adapter
+        image: python:3.12
+        command: ["sh", "-c"]
+        args:
+          - >-
+            pip install mlflow-skinny==3.16.0 &&
+            rm -rf /data/tutor &&
+            python -c "import mlflow; mlflow.artifacts.download_artifacts('models:/socratic-tutor@production', dst_path='/data/tutor')"
+        env:
+          - name: HOME
+            value: /tmp
+          - name: MLFLOW_TRACKING_URI
+            value: https://mlflow.apps.okd.alters.si
+        mountPvcStorage: true
+      vllmConfig:
+        gpuMemoryUtilization: 0.3
+        maxModelLen: 4096
+        extraArgs:
+          - --enable-lora
+          - --lora-modules
+          - tutor=/data/tutor/peft
+      env:
+        - name: HOME
+          value: /data
 routerSpec:
   enableRouter: false
 extraObjects:
