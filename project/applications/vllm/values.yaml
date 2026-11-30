@@ -41,7 +41,7 @@ servingEngineSpec:
           - >-
             pip install mlflow-skinny==3.16.0 &&
             rm -rf /data/tutor &&
-            python -c "import mlflow; mlflow.artifacts.download_artifacts('models:/socratic-tutor@production', dst_path='/data/tutor')"
+            python -c "import mlflow; mlflow.artifacts.download_artifacts('models:/socratic-tutor/1', dst_path='/data/tutor')"
         env:
           - name: HOME
             value: /tmp
