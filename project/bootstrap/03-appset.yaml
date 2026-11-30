@@ -23,8 +23,13 @@ spec:
         syncOptions:
           - CreateNamespace=true
           - ServerSideApply=true
+          - RespectIgnoreDifferences=true
   templatePatch: |
     spec:
+      {{- with .ignoreDifferences }}
+      ignoreDifferences:
+        {{- toYaml . | nindent 4 }}
+      {{- end }}
       sources:
       {{- if .chart }}
         - ref: app-values
