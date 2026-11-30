@@ -1,0 +1,85 @@
+{
+  "title": "vLLM",
+  "tags": ["vllm"],
+  "schemaVersion": 16,
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "30s",
+  "templating": { "list": [] },
+  "rows": [
+    {
+      "title": "Zahtevki",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Zahtevki v obdelavi",
+          "type": "graph",
+          "span": 6,
+          "targets": [
+            { "expr": "sum by (model_name) (vllm:num_requests_running)", "legendFormat": "{{model_name}}" }
+          ],
+          "yaxes": [{ "format": "short", "min": 0 }, { "format": "short", "show": false }]
+        },
+        {
+          "id": 2,
+          "title": "Zahtevki v čakalni vrsti",
+          "type": "graph",
+          "span": 6,
+          "targets": [
+            { "expr": "sum by (model_name) (vllm:num_requests_waiting)", "legendFormat": "{{model_name}}" }
+          ],
+          "yaxes": [{ "format": "short", "min": 0 }, { "format": "short", "show": false }]
+        }
+      ]
+    },
+    {
+      "title": "Hitrost",
+      "panels": [
+        {
+          "id": 3,
+          "title": "Generirani tokeni na sekundo",
+          "type": "graph",
+          "span": 6,
+          "targets": [
+            { "expr": "sum by (model_name) (rate(vllm:generation_tokens_total[5m]))", "legendFormat": "{{model_name}}" }
+          ],
+          "yaxes": [{ "format": "short", "min": 0 }, { "format": "short", "show": false }]
+        },
+        {
+          "id": 4,
+          "title": "Čas do prvega tokena (p95)",
+          "type": "graph",
+          "span": 6,
+          "targets": [
+            { "expr": "histogram_quantile(0.95, sum by (model_name, le) (rate(vllm:time_to_first_token_seconds_bucket[5m])))", "legendFormat": "{{model_name}}" }
+          ],
+          "yaxes": [{ "format": "s", "min": 0 }, { "format": "short", "show": false }]
+        }
+      ]
+    },
+    {
+      "title": "Latenca in pomnilnik",
+      "panels": [
+        {
+          "id": 5,
+          "title": "Čas celotnega zahtevka (p95)",
+          "type": "graph",
+          "span": 6,
+          "targets": [
+            { "expr": "histogram_quantile(0.95, sum by (model_name, le) (rate(vllm:e2e_request_latency_seconds_bucket[5m])))", "legendFormat": "{{model_name}}" }
+          ],
+          "yaxes": [{ "format": "s", "min": 0 }, { "format": "short", "show": false }]
+        },
+        {
+          "id": 6,
+          "title": "Zasedenost KV cache",
+          "type": "graph",
+          "span": 6,
+          "targets": [
+            { "expr": "max by (model_name) (vllm:kv_cache_usage_perc)", "legendFormat": "{{model_name}}" }
+          ],
+          "yaxes": [{ "format": "percentunit", "min": 0, "max": 1 }, { "format": "short", "show": false }]
+        }
+      ]
+    }
+  ]
+}
