@@ -111,7 +111,20 @@ def train(
         trainer.train()
 
         trainer.save_model(adapter.path)
-        mlflow.log_artifacts(adapter.path, artifact_path="adapter")
+        mlflow.transformers.log_model(
+            transformers_model={
+                "model": trainer.model,
+                "tokenizer": trainer.processing_class,
+            },
+            name="model",
+            task="text-generation",
+            registered_model_name="socratic-tutor",
+            pip_requirements=[
+                "torch==2.14.1",
+                "transformers==5.21.0",
+                "peft==0.21.2",
+            ],
+        )
         return run.info.run_id
 
 
