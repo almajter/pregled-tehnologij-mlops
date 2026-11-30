@@ -1,6 +1,8 @@
 servingEngineSpec:
   strategy:
     type: Recreate
+  serviceMonitor:
+    enabled: true
   vllmApiKey:
     secretName: vllm-api-key
     secretKey: VLLM_API_KEY
