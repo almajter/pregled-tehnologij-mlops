@@ -17,7 +17,7 @@ artifactRoot:
     existingSecret:
       name: seaweedfs-s3-credentials
 extraEnvVars:
-  MLFLOW_S3_ENDPOINT_URL: http://seaweedfs-all-in-one:8333
+  MLFLOW_S3_ENDPOINT_URL: https://s3.apps.okd.alters.si
 ingress:
   enabled: true
   className: openshift-default
