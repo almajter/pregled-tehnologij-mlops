@@ -3,3 +3,10 @@ chart:
   repoURL: https://seaweedfs.github.io/seaweedfs/helm
   name: seaweedfs
   version: 4.48.0
+# chart generates random read keys on every render, so this pod annotation always differs
+ignoreDifferences:
+  - group: apps
+    kind: Deployment
+    name: seaweedfs-all-in-one
+    jsonPointers:
+      - /spec/template/metadata/annotations/checksum~1s3config
