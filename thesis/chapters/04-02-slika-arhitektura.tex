@@ -1,0 +1,74 @@
+\begin{figure}[H]
+  \centering
+  \linespread{1}\selectfont
+  \begin{tikzpicture}[
+      % gradniki v slogu slike 2.1
+      komp/.style={draw, rounded corners=2pt, fill=yellow!10, align=center,
+          font=\footnotesize, text width=28mm, minimum height=10mm},
+      shramba/.style={komp, double},
+      zunaj/.style={komp, rounded corners=6pt, dashed, fill=white},
+      prostor/.style={draw, gray, dashed, rounded corners=3pt, inner sep=2.5mm},
+      ime/.style={font=\scriptsize\ttfamily, text=gray!70!black, inner sep=1pt},
+      opis/.style={font=\scriptsize, inner sep=1.5pt, fill=white, align=center},
+      % vrste tokov
+      podatki/.style={-{Stealth[length=2mm]}, thick, blue!70!black},
+      koda/.style={-{Stealth[length=2mm]}, thick, orange!85!black},
+      meta/.style={-{Stealth[length=2mm]}, thick, gray},
+    ]
+
+    % zunaj gruče
+    \node[zunaj] (dev) at (0, 2.6)   {lokalni repozitorij\\(Git, \textbf{C4}\textsuperscript{*} DVC)};
+    \node[komp]  (git) at (4.5, 2.6) {\textbf{C2} Git\\(GitHub)};
+
+    % v gruči OKD
+    \node[komp]    (argo) at (4.5, 0)    {\textbf{C1} Argo CD};
+    \node[shramba] (s3)   at (0, -2.6)   {SeaweedFS\\(S3)};
+    \node[shramba] (mlf)  at (0, -5.4)   {\textbf{C6}, \textbf{C7} MLflow\\(register, sledenje)};
+    \node[komp]    (kfp)  at (4.5, -2.6) {\textbf{C3} Kubeflow\\Pipelines};
+    \node[komp]    (gams) at (9, -2.6)   {vLLM\\GaMS-9B-Instruct};
+    \node[komp]    (tut)  at (9, -5.4)   {\textbf{C8} vLLM \texttt{tutor}\\(GaMS-2B + LoRA)};
+    \node[zunaj]   (web)  at (9, -8.2)   {Open WebUI\\(uporabnik)};
+    \node[komp]    (prom) at (4.5, -8.2) {\textbf{C9} Prometheus};
+
+    % imenski prostori
+    \node[prostor, fit=(argo)] (ns1) {};
+    \node[ime, anchor=south west] at (ns1.north west) {gitops};
+    \node[prostor, fit=(s3)(mlf)] (ns2) {};
+    \node[ime, anchor=south west] at (ns2.north west) {mlops};
+    \node[prostor, fit=(kfp)] (ns3) {};
+    \node[ime, anchor=south west] at (ns3.north west) {kubeflow};
+    \node[prostor, fit=(gams)(tut)(web)] (ns4) {};
+    \node[ime, anchor=south west] at (ns4.north west) {model-serving};
+    \node[prostor, fit=(prom)] (ns5) {};
+    \node[ime, anchor=north] (nm5) at (ns5.south) {openshift-user-workload-monitoring};
+
+    \node[draw, rounded corners=5pt, inner sep=3mm, fit=(ns1)(ns2)(ns4)(nm5)] (okd) {};
+    \node[font=\scriptsize, anchor=south east, inner sep=1.5pt] at (okd.north east)
+      {\textbf{C5} gruča OKD z grafično kartico};
+
+    \draw[koda] (dev) -- node[opis, above] {koda,\\\texttt{dvc.lock}} (git);
+    \draw[podatki] (dev) -- node[opis, right, pos=0.5] {\texttt{dvc push}} (s3);
+    \draw[koda] (git) -- node[opis, right] {manifesti} (argo);
+    \draw[podatki] (s3) -- node[opis, above] {\texttt{dvc get}} (kfp);
+    \draw[koda] (kfp) -- node[opis, sloped, above] {model} (mlf);
+    \draw[meta] (kfp) -- node[opis, above] {ocene} (gams);
+    \draw[koda] (mlf) -- node[opis, above] {odobrena različica} (tut);
+    \draw[koda] (web) -- node[opis, right] {vprašanje} (tut);
+    \draw[meta] (tut) -- node[opis, sloped, above] {metrike} (prom);
+
+    % legenda
+    \begin{scope}[shift={(-1.2, -10.6)}, font=\scriptsize]
+      \draw[podatki] (0, 0)   -- ++(0.7, 0) node[right, black] {podatki};
+      \draw[koda]    (3.3, 0) -- ++(0.7, 0) node[right, black] {koda in modeli};
+      \draw[meta]    (7.3, 0) -- ++(0.7, 0) node[right, black] {ocene in metrike};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Arhitektura sistema za sokratskega tutorja.
+    Oznake C1--C9 so tehnične komponente s slike~\ref{slika:arhitektura-mlops}, črtkani sivi
+    okvirji pa imenski prostori.
+    Zvezdica označuje orodje za upravljanje različic podatkov.
+    Operatorja NVIDIA GPU Operator in CloudNativePG ter podatkovna baza PostgreSQL na sliki niso
+    prikazani.
+    Argo CD iz repozitorija Git namesti vse aplikacije v gruči.}
+  \label{slika:tutor-arhitektura}
+\end{figure}

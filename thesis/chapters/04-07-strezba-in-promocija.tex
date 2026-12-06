@@ -1,0 +1,25 @@
+\section{Namestitev, strežba in spremljanje}
+\label{razdelek:tutor-strezba}
+
+Nova različica modela je nameščena prek repozitorija Git.
+Odobreno različico v MLflow označuje vzdevek \texttt{production}~\cite{MLflowDocs}, nameščeno pa
+določa številka različice v datoteki \texttt{vllm/values.yaml}, na primer
+\texttt{models:/socratic-tutor/1}.
+Vzdevek je zato le oznaka odobritve, o nameščenem modelu odloča repozitorij Git, vrnitev na
+prejšnjo različico pa je razveljavitev potrditve~\cite{ProjectRepo}.
+
+Po sinhronizaciji Argo CD znova ustvari strežnik vLLM za tutorja, katerega začetni vsebnik (angl.\
+\textit{init container}) iz MLflow prenese adapter zapisane različice.
+vLLM nato naloži model GaMS-2B-Instruct in adapter ter ju pod imenom \texttt{tutor} streže prek
+vmesnika, združljivega z OpenAI, ki zahteva ključ API~\cite{ProjectRepo}.
+Adapterje LoRA vLLM naloži ob zagonu strežnika in jih uporabi skupaj z osnovnim
+modelom~\cite{vLLMDocs}.
+Open WebUI se s strežnikom poveže z istim ključem in tutorja ponudi kot enega od modelov v
+pogovornem vmesniku~\cite{ProjectRepo}.
+
+Metrike strežnika vLLM prek vira ServiceMonitor zbira spremljanje uporabniških aplikacij v OKD, ki
+temelji na Prometheusu~\cite{OpenShiftDocs}.
+Nadzorna plošča v konzoli OKD prikazuje število zahtevkov v obdelavi in v čakalni vrsti, število
+ustvarjenih žetonov na sekundo, čas do prvega žetona in čas celotnega zahtevka pri 95.~percentilu
+ter zasedenost pomnilnika za ključe in vrednosti, pravila za opozorila pa niso
+nastavljena~\cite{ProjectRepo}.

@@ -1,0 +1,41 @@
+\begin{figure}[H]
+  \centering
+  \linespread{1}\selectfont
+  \begin{tikzpicture}[
+      % gradniki v slogu slik 2.1 in 4.1
+      komp/.style={draw, rounded corners=2pt, fill=yellow!10, align=center,
+          font=\footnotesize, text width=30mm, minimum height=10mm},
+      shramba/.style={komp, double},
+      opis/.style={font=\scriptsize, inner sep=1.5pt, fill=white, align=center},
+      % vrste tokov
+      podatki/.style={-{Stealth[length=2mm]}, thick, blue!70!black},
+      koda/.style={-{Stealth[length=2mm]}, thick, orange!85!black},
+      sklic/.style={-{Stealth[length=2mm]}, thick, gray, dashed},
+    ]
+
+    \node[komp]    (gams) at (0, 0)       {vLLM\\GaMS-9B-Instruct};
+    \node[komp]    (gen)  at (5.5, 0)       {\texttt{generate.py}\\(stopnja DVC)};
+    \node[komp]    (git)  at (2, -3.4)  {\textbf{C2} Git\\\texttt{dvc.yaml}, \texttt{dvc.lock}\\oznaka \texttt{data-v2}};
+    \node[shramba] (s3)   at (9, -3.4)  {SeaweedFS\\vedro \texttt{dvc}\\\texttt{train}, \texttt{val}, \texttt{test}};
+    \node[komp]    (kfp)  at (5.5, -6.8)  {\textbf{C3} Kubeflow\\Pipelines (\texttt{fetch\_data})};
+
+    \draw[podatki] (gams) -- node[opis, above] {primeri} (gen);
+    \draw[koda]    (gen) -- node[opis, sloped, above] {\texttt{dvc repro}, \texttt{git tag}} (git);
+    \draw[podatki] (gen) -- node[opis, sloped, above] {\texttt{dvc push}} (s3);
+    \draw[sklic]   (git) -- node[opis, above] {zgoščene vrednosti} (s3);
+    \draw[koda]    (git) -- node[opis, sloped, below] {oznaka} (kfp);
+    \draw[podatki] (s3) -- node[opis, sloped, below] {\texttt{dvc get}} (kfp);
+
+    % legenda
+    \begin{scope}[shift={(0.5, -8.4)}, font=\scriptsize]
+      \draw[podatki] (0, 0)   -- ++(0.7, 0) node[right, black] {podatki};
+      \draw[koda]    (2.8, 0) -- ++(0.7, 0) node[right, black] {zapisi v repozitoriju Git};
+      \draw[sklic]   (7.3, 0) -- ++(0.7, 0) node[right, black] {sklic na datoteke};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Različica podatkov.
+    Oznaka v repozitoriju Git določa datoteko \texttt{dvc.lock}, ta pa z zgoščenimi vrednostmi
+    datoteke v shrambi S3.
+    Cevovod z ukazom \texttt{dvc get} prenese datoteke, ki pripadajo oznaki.}
+  \label{slika:tutor-podatki}
+\end{figure}

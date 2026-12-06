@@ -1,1 +1,35 @@
 \chapter{Zaključek}
+
+% TODO: besedilo zaključka
+Tabela~\ref{tabela:tutor-nacela} povzema, kako zgrajeni sistem podpira posamezna načela MLOps.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{p{0.34\textwidth}|p{0.58\textwidth}}
+    \hline
+    Načelo                                & Podpora v sistemu                                      \\
+    \hline
+    P1 Avtomatizacija CI/CD               & Argo CD namesti sistem iz repozitorija Git, GitHub
+    Actions pa ob spremembi samodejno zgradi sliko vsebnika z gonilnikom grafične kartice.         \\
+    P2 Orkestracija poteka dela           & Kubeflow Pipelines izvede korake prevzema podatkov,
+    učenja in vrednotenja.                                                                         \\
+    P3 Ponovljivost                       & Različice modelov, knjižnic in podatkov so točno
+    določene v kodi, zato je mogoče učenje ponoviti z enakimi vhodi.                                               \\
+    P4 Upravljanje različic               & Različice kode in nastavitev hrani Git, podatkov DVC,
+    modelov pa register modelov MLflow.                                                            \\
+    P5 Sodelovanje                        & Koda, nastavitve in kazalci DVC na podatke so v enem
+    javnem repozitoriju, poskusi in modeli pa so vidni v spletnem vmesniku MLflow.                        \\
+    P6 Neprekinjeno učenje in vrednotenje & Vsak ročno sprožen zagon cevovoda nauči model in ga z
+    isto metriko na isti testni množici primerja z osnovnim modelom.                                \\
+    P7 Beleženje metapodatkov             & MLflow za vsak zagon zapiše parametre, različico
+    podatkov, metrike in model.                                                                    \\
+    P8 Neprekinjeno spremljanje           & Prometheus zbira metrike strežnika vLLM, nadzorna plošča
+    pa prikazuje obremenitev in odzivni čas.                                                       \\
+    P9 Povratne zanke                     & Rezultati vrednotenja so podlaga za odobritev nove
+    različice modela, ponovno učenje pa se ne sproži samodejno.                                      \\
+    \hline
+  \end{tabular}
+  \caption{Podpora načelom MLOps v sistemu.}
+  \label{tabela:tutor-nacela}
+\end{table}

@@ -1,0 +1,35 @@
+\chapter{Primer uporabe: sokratski tutor}
+\label{poglavje:tutor}
+
+V tem poglavju je opisano, kako so tehnologije MLOps povezane v potek dela, v katerem je z metodo
+LoRA fino prilagojen slovenski jezikovni model GaMS-2B-Instruct~\cite{GaMS2BInstruct}.
+Prilagojeni model se vede kot sokratski tutor, ki učencu nikoli ne pove odgovora, ampak ga
+z vprašanji vodi, da do njega pride sam, kot prikazuje tabela~\ref{tabela:tutor-primer}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{p{0.3\textwidth}|p{0.55\textwidth}}
+    \hline
+    Vprašanje učenca               & \enquote{Koliko je 12 krat 8?}         \\
+    \hline
+    Osnovni model                  & \enquote{12 krat 8 je 96.}             \\
+    Fino prilagojeni model         & \enquote{Pomisli, koliko je 8 krat 8.} \\
+    \hline
+  \end{tabular}
+  \caption{Odgovora osnovnega in fino prilagojenega modela na isto vprašanje.}
+  \label{tabela:tutor-primer}
+\end{table}
+
+Vsa koda je v javnem repozitoriju projekta~\cite{ProjectRepo}.
+Razdelek~\ref{razdelek:tutor-arhitektura} prikazuje arhitekturo sistema, naslednji razdelki po
+poteku dela opisujejo njene dele, od infrastrukture in podatkov do sledenja poskusom, cevovoda za
+fino prilagajanje, strežbe in spremljanja modela, zadnji pa podaja rezultate.
+
+\input{chapters/04-02-arhitektura-sistema}
+\input{chapters/04-03-infrastruktura-in-gitops}
+\input{chapters/04-04-podatki}
+\input{chapters/04-06-cevovod}
+\input{chapters/04-07-strezba-in-promocija}
+\input{chapters/04-09-rezultati}
+

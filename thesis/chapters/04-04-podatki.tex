@@ -1,0 +1,31 @@
+\section{Podatki in njihove različice}
+\label{razdelek:tutor-podatki}
+
+Edini korak cevovoda DVC je skripta \texttt{generate.py}, ki prek vmesnika, združljivega z OpenAI,
+pokliče model GaMS-9B-Instruct na strežniku vLLM.
+Poziv opiše sokratskega tutorja in zahteva primer z vprašanjem učenca in odgovorom tutorja, ki ne
+vsebuje rešitve.
+Predloga pogovora (angl.\ \textit{chat template}) modelov GaMS nima sistemske vloge, zato so
+navodila v sporočilu uporabnika~\cite{ProjectRepo}.
+Skripta z enim klicem zahteva 650 primerov pri temperaturi 0,8, strukturiran izhod JSON pa
+zagotovi, da ima vsak primer polji \texttt{question} in \texttt{answer}~\cite{vLLMDocs}.
+Primere, ki jih je model odrezal pri največjem številu 300 žetonov, skripta izloči, saj takšni
+odgovori niso dokončani.
+Odrezanih je bilo 17, preostalih 633 pa je razdeljenih na 500 učnih, 50 validacijskih in 83
+testnih primerov.
+Primeri niso filtrirani po vsebini, zato med njimi ostanejo tudi vprašanja zunaj šolskih predmetov
+in odgovori, ki niso sokratski~\cite{ProjectRepo}.
+
+Korak cevovoda DVC je zapisan v datoteki \texttt{dvc.yaml} in ga izvede ukaz \texttt{dvc repro}, ki
+zgoščene vrednosti nastalih datotek zapiše v datoteko \texttt{dvc.lock}, ukaz \texttt{dvc push} pa
+datoteke naloži v vedro \texttt{dvc}.
+Različico podatkov, na primer \texttt{data-v2}, cevovod za fino prilagajanje sprejme kot parameter
+in z ukazom \texttt{dvc get} prenese pripadajoče datoteke, kot prikazuje
+slika~\ref{slika:tutor-podatki}~\cite{ProjectRepo}.
+
+\input{chapters/04-04-slika-podatki}
+
+Usmerjevalnik OKD privzeto prekine zahtevo, ki traja več kot 30~sekund~\cite{OpenShiftDocs},
+ustvarjanje 650 primerov pa traja dlje, zato ima pot do strežnika vLLM časovno omejitev 10~minut.
+Če \texttt{dvc push} ni izveden, oznaka kaže na datoteke, ki jih v shrambi ni, in cevovod se ustavi
+že pri prevzemu podatkov, kar se je zgodilo pri drugi različici podatkov~\cite{ProjectRepo}.

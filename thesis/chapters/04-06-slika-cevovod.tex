@@ -1,0 +1,56 @@
+\begin{figure}[H]
+  \centering
+  \linespread{1}\selectfont
+  \begin{tikzpicture}[
+      % gradniki v slogu slik 2.1 in 4.1
+      komp/.style={draw, rounded corners=2pt, fill=yellow!10, align=center,
+          font=\footnotesize, text width=28mm, minimum height=10mm},
+      shramba/.style={komp, double},
+      korak/.style={komp, fill=white},
+      prostor/.style={draw, gray, dashed, rounded corners=3pt, inner sep=4mm},
+      ime/.style={font=\scriptsize, text=gray!70!black, inner sep=1pt},
+      opis/.style={font=\scriptsize, inner sep=1.5pt, fill=white, align=center},
+      % vrste tokov
+      podatki/.style={-{Stealth[length=2mm]}, thick, blue!70!black},
+      koda/.style={-{Stealth[length=2mm]}, thick, orange!85!black},
+      meta/.style={-{Stealth[length=2mm]}, thick, gray},
+    ]
+
+    % vhodi
+    \node[komp]    (git)   at (0, 1.3)   {\textbf{C2} Git\\oznaka \texttt{data\_rev}};
+    \node[shramba] (s3)    at (0, -0.2)  {SeaweedFS\\vedro \texttt{dvc}};
+
+    % koraki cevovoda
+    \node[korak] (fetch) at (5, 0)    {\texttt{fetch\_data}};
+    \node[korak] (train) at (5, -2.8) {\texttt{train}\\(grafična kartica)};
+    \node[korak] (eval)  at (5, -5.6) {\texttt{evaluate}\\(grafična kartica)};
+    \node[prostor, fit=(fetch)(train)(eval)] (kfp) {};
+    \node[ime, anchor=south] at (kfp.north) {\textbf{C3} Kubeflow Pipelines};
+
+    % izhodi in sodnik
+    \node[shramba] (mlf)   at (10.6, -2.8) {\textbf{C6}, \textbf{C7} MLflow\\(register modelov)};
+    \node[komp, text width=32mm] (judge) at (10.6, -5.6) {vLLM\\GaMS-9B-Instruct};
+
+    % tokovi
+    \draw[koda]    (git.east) -- node[opis, above, sloped] {oznaka} ([yshift=3mm]fetch.west);
+    \draw[podatki] (s3.east) -- node[opis, above] {\texttt{dvc get}} (s3.east -| fetch.west);
+    \draw[podatki] (fetch) -- node[opis, right] {učna in\\validacijska množica} (train);
+    \draw[podatki] ([yshift=-3.5mm]fetch.west) -- ++(-0.45,0) |- node[opis, pos=0.3, left] {testna\\množica} (eval.west);
+    \draw[koda]    (train) -- node[opis, right] {adapter} (eval);
+    \draw[meta]    ([yshift=2mm]train.east) -- node[opis, above] {parametri, izgube} ([yshift=2mm]mlf.west);
+    \draw[koda]    ([yshift=-2mm]train.east) -- node[opis, below] {model} ([yshift=-2mm]mlf.west);
+    \draw[meta]    ([yshift=2mm]eval.east) -- node[opis, above] {odgovori} ([yshift=2mm]judge.west);
+    \draw[meta]    ([yshift=-2mm]judge.west) -- node[opis, below] {ocene} ([yshift=-2mm]eval.east);
+    \draw[meta]    (eval.north east) -- node[opis, sloped, above, pos=0.55] {deleža, tabela} (mlf.south west);
+
+    % legenda
+    \begin{scope}[shift={(0.5, -7.3)}, font=\scriptsize]
+      \draw[podatki] (0, 0)   -- ++(0.7, 0) node[right, black] {podatki};
+      \draw[koda]    (2.6, 0) -- ++(0.7, 0) node[right, black] {koda in modeli};
+      \draw[meta]    (6.0, 0) -- ++(0.7, 0) node[right, black] {metapodatki in ocene};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Cevovod za fino prilagajanje.
+    Koraki se izvedejo v ločenih vsebnikih, učenje in vrednotenje na grafični kartici.}
+  \label{slika:tutor-cevovod}
+\end{figure}

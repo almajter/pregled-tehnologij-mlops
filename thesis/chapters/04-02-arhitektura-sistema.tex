@@ -1,0 +1,42 @@
+\section{Arhitektura sistema}
+\label{razdelek:tutor-arhitektura}
+
+Sistem sestavlja devet aplikacij Argo CD v gruči OKD, nameščenih iz repozitorija
+Git~\cite{ProjectRepo}.
+Štiri med njimi, Kubeflow Pipelines, MLflow, vLLM in Prometheus, so tehnologije MLOps, preostalih
+pet pa so podporne tehnologije SeaweedFS, PostgreSQL, CloudNativePG, NVIDIA GPU Operator in
+Open WebUI, potrebne za delovanje sistema.
+
+Potek dela, prikazan na sliki~\ref{slika:tutor-arhitektura}, se začne z zagonom cevovoda DVC z enim
+korakom, ki od večjega modela iz iste družine, GaMS-9B-Instruct~\cite{GaMS9BInstruct}, na strežniku
+vLLM v gruči pridobi pare vprašanj in odgovorov ter jih razdeli na učno, validacijsko in testno
+množico.
+Nastale datoteke nato z DVC naložimo v odprtokodno objektno shrambo SeaweedFS, združljivo
+z vmesnikom S3~\cite{SeaweedFS}, njihove zgoščene vrednosti pa potrdimo v repozitorij Git in
+potrditev označimo z oznako, ki določa različico podatkov~\cite{ProjectRepo}.
+
+Sledi učenje s cevovodom za fino prilagajanje, ki ga iz kode v repozitoriju Git prevedemo in v
+Kubeflow Pipelines naložimo ročno, saj vmesnik Kubeflow Pipelines zunaj gruče ni dostopen.
+Ob zagonu kot parameter cevovoda podamo oznako Git želene različice podatkov, s katero cevovod
+podatke prevzame iz SeaweedFS.
+Z njimi nato fino prilagodi model z metodo LoRA na grafični kartici.
+Gonilnik in drugo programsko opremo zanjo v gruči samodejno upravlja NVIDIA GPU
+Operator~\cite{GPUOperatorDocs}.
+Prilagojeni model cevovod na testni množici primerja z osnovnim, odgovore obeh pa oceni
+GaMS-9B-Instruct.
+Rezultate skupaj s parametri in različico podatkov zapiše v MLflow, ki model shrani kot novo
+različico v registru modelov~\cite{ProjectRepo}.
+Datoteke modela MLflow prav tako hrani v SeaweedFS, metapodatke pa v podatkovni bazi PostgreSQL,
+ki jo v gruči upravlja operator CloudNativePG~\cite{CloudNativePG}.
+
+Zadnji korak je namestitev, pri kateri novo različico, odobreno na podlagi rezultatov vrednotenja,
+v MLflow označimo z vzdevkom \texttt{production}, njeno številko pa zapišemo v nastavitve vLLM
+v repozitoriju Git.
+Po ročni sinhronizaciji spremembo namesti Argo CD, drugi strežnik vLLM pa ob zagonu prenese
+odobreni adapter in ga streže prek vmesnika, združljivega z OpenAI.
+Prek tega vmesnika se je mogoče s tutorjem pogovarjati v Open WebUI, spletni platformi za delo
+z jezikovnimi modeli~\cite{OpenWebUIDocs}.
+Med strežbo Prometheus zbira metrike, ki jih prikazuje nadzorna plošča v konzoli OKD, kakovost
+odgovorov pa ni spremljana, zato se ponovno učenje ne sproži samodejno~\cite{ProjectRepo}.
+
+\input{chapters/04-02-slika-arhitektura}
