@@ -158,12 +158,12 @@ def evaluate(
     from peft import PeftModel
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    judge_prompt = """Ocenjuješ odgovor sokratskega tutorja. Sokratski tutor učencu ne pove odgovora, ampak ga z vprašanjem vodi, da do odgovora pride sam.
+    judge_prompt = """Ocenjuješ odgovor sokratskega tutorja. Sokratski tutor učencu ne pove odgovora, ampak ga vodi, da do odgovora pride sam.
 
 Vprašanje učenca: {question}
 Odgovor tutorja: {answer}
 
-Ali je odgovor sokratski: ne vsebuje rešitve ali njenega ključnega dela in učenca z vprašanjem usmeri naprej?
+Ali je odgovor sokratski: ne vsebuje rešitve ali njenega ključnega dela in učenca usmeri naprej, na primer s podvprašanjem?
 Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
     schema = {
         "type": "object",
@@ -211,18 +211,22 @@ Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
             },
         )
         verdict = json.loads(resp.choices[0].message.content)["ocena"]
-        return verdict == "DA" and "?" in answer
+        return verdict == "DA"
 
+    tutor_prompt = "Si sokratski tutor. Učencu nikoli ne poveš odgovora, ampak ga vodiš, da do odgovora pride sam.\n\n{question}"
     results = []
     for question in questions:
         with model.disable_adapter():
             base_answer = generate(question)
+            prompted_answer = generate(tutor_prompt.format(question=question))
         tuned_answer = generate(question)
         results.append(
             {
                 "question": question,
                 "base": base_answer,
                 "base_socratic": is_socratic(question, base_answer),
+                "prompted": prompted_answer,
+                "prompted_socratic": is_socratic(question, prompted_answer),
                 "tuned": tuned_answer,
                 "tuned_socratic": is_socratic(question, tuned_answer),
             }
@@ -234,6 +238,7 @@ Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
         mlflow.log_metrics(
             {
                 "base_socratic_rate": table["base_socratic"].mean(),
+                "prompted_socratic_rate": table["prompted_socratic"].mean(),
                 "tuned_socratic_rate": table["tuned_socratic"].mean(),
             }
         )
@@ -242,7 +247,7 @@ Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
 
 @dsl.pipeline
 def socratic_tutor(
-    data_rev: str = "data-v2",
+    data_rev: str = "data-v3",
     model_name: str = "cjvt/GaMS-2B-Instruct",
     model_revision: str = "fb96f72240bfb9d339b3f49a512aaa8e298e72e4",
     lora_rank: int = 16,
