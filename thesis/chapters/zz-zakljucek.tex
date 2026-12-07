@@ -56,8 +56,12 @@ repozitoriju Git zapišemo tudi novo različico modela za namestitev.
 
 Poleg ročnih korakov si oba strežnika vLLM delita eno grafično kartico, ki pri deljenju po času
 pomnilnika ne loči, zato lahko en proces porabi pomnilnik drugega~\cite{GPUOperatorDocs}.
-Podatki za učenje so ustvarjeni z jezikovnim modelom in niso ročno pregledani, MLflow pa je
-dosegljiv le v lokalnem omrežju in nima prijave, zato ga lahko uporablja vsak v tem omrežju.
+Podatki za učenje so ustvarjeni z jezikovnim modelom in niso ročno pregledani, isti model
+GaMS-9B-Instruct pa odgovore tudi ocenjuje, zato je ocena lahko pristranska v prid fino
+prilagojenemu modelu, ki posnema njegov slog.
+Velika razlika med izgubo na učni in validacijski množici kaže še, da se model preveč prilagodi
+učnim primerom, zato bi bilo vredno preizkusiti manjše število epoh.
+MLflow pa je dosegljiv le v lokalnem omrežju in nima prijave, zato ga lahko uporablja vsak v tem omrežju.
 
 Višji stopnji zrelosti bi sistem približalo samodejno uvajanje, pri katerem bi cevovod novo
 različico modela, ki je boljša od trenutne, sam odobril in namestil, nova
