@@ -7,6 +7,7 @@ pipeline:
   script:
     - cd project/pipelines/training
     - uv run pipeline.py
+    - uv run upload.py
   artifacts:
     paths:
       - project/pipelines/training/pipeline.yaml
