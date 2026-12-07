@@ -190,7 +190,8 @@ Najprej v eni povedi utemelji, nato oceni z DA ali NE."""
         )
         inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False)
         inputs = inputs.to("cuda")
-        out = model.generate(**inputs, max_new_tokens=200, do_sample=False)
+        stop = [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<end_of_turn>")]
+        out = model.generate(**inputs, max_new_tokens=200, do_sample=False, eos_token_id=stop)
         new_tokens = out[0][inputs["input_ids"].shape[1] :]
         return tokenizer.decode(new_tokens, skip_special_tokens=True).strip()
 
