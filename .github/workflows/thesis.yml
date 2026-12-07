@@ -1,0 +1,40 @@
+---
+name: Thesis PDF
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - thesis-*
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  pdf:
+    name: Build thesis PDF
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Compile LaTeX to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: thesis/main.tex
+          work_in_root_file_dir: true
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode -outdir=build
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis
+          path: thesis/build/main.pdf
+      - name: Release PDF
+        if: startsWith(github.ref, 'refs/tags/thesis-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp thesis/build/main.pdf pregled-tehnologij-mlops.pdf
+          gh release create "$GITHUB_REF_NAME" pregled-tehnologij-mlops.pdf --latest --title "$GITHUB_REF_NAME"
