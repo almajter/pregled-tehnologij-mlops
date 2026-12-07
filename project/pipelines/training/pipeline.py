@@ -54,17 +54,29 @@ def train(
     from mlflow.data.http_dataset_source import HTTPDatasetSource
     from mlflow.data.meta_dataset import MetaDataset
     from peft import LoraConfig
+    from transformers import AutoTokenizer
     from trl import SFTConfig, SFTTrainer
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name, revision=model_revision)
+
+    # TRL adds <eos> only to plain-text examples
+    def to_text(row):
+        messages = [
+            {"role": "user", "content": row["question"]},
+            {"role": "assistant", "content": row["answer"]},
+        ]
+        prompt = tokenizer.apply_chat_template(
+            messages[:1], tokenize=False, add_generation_prompt=True
+        )
+        full = tokenizer.apply_chat_template(messages, tokenize=False)
+        return {
+            "prompt": prompt.removeprefix(tokenizer.bos_token),
+            "completion": full[len(prompt) :],
+        }
 
     files = {"train": train_data.path, "val": val_data.path}
     dataset = load_dataset("json", data_files=files)
-    dataset = dataset.map(
-        lambda row: {
-            "prompt": [{"role": "user", "content": row["question"]}],
-            "completion": [{"role": "assistant", "content": row["answer"]}],
-        },
-        remove_columns=["question", "answer"],
-    )
+    dataset = dataset.map(to_text, remove_columns=["question", "answer"])
 
     mlflow.set_tracking_uri(mlflow_uri)
     mlflow.set_experiment("socratic-tutor")
@@ -90,6 +102,7 @@ def train(
             mlflow.log_input(dataset_info, context=context)
         trainer = SFTTrainer(
             model=model_name,
+            processing_class=tokenizer,
             train_dataset=dataset["train"],
             eval_dataset=dataset["val"],
             peft_config=LoraConfig(
