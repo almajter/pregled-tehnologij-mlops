@@ -1,0 +1,12 @@
+pipeline:
+  image: ghcr.io/astral-sh/uv:python3.12-alpine
+  rules:
+    - changes:
+        - project/pipelines/training/**
+        - .gitlab-ci.yml
+  script:
+    - cd project/pipelines/training
+    - uv run pipeline.py
+  artifacts:
+    paths:
+      - project/pipelines/training/pipeline.yaml
