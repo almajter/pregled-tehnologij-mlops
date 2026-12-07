@@ -1,10 +1,11 @@
 \chapter{Primer uporabe: sokratski tutor}
 \label{poglavje:tutor}
 
-V tem poglavju je opisano, kako so tehnologije MLOps povezane v potek dela, v katerem je z metodo
-LoRA fino prilagojen slovenski jezikovni model GaMS-2B-Instruct~\cite{GaMS2BInstruct}.
+Tehnologije iz poglavja~\ref{poglavje:tehnologije} so v tem primeru povezane v potek dela, v
+katerem z metodo LoRA fino prilagodimo slovenski jezikovni model
+GaMS-2B-Instruct~\cite{GaMS2BInstruct}.
 Prilagojeni model se vede kot sokratski tutor, ki učencu nikoli ne pove odgovora, ampak ga
-z vprašanji vodi, da do njega pride sam, kot prikazuje tabela~\ref{tabela:tutor-primer}.
+vodi, da do njega pride sam, kot prikazuje tabela~\ref{tabela:tutor-primer}.
 
 \begin{table}[H]
   \centering
@@ -21,10 +22,7 @@ z vprašanji vodi, da do njega pride sam, kot prikazuje tabela~\ref{tabela:tutor
   \label{tabela:tutor-primer}
 \end{table}
 
-Vsa koda je v javnem repozitoriju projekta~\cite{ProjectRepo}.
-Razdelek~\ref{razdelek:tutor-arhitektura} prikazuje arhitekturo sistema, naslednji razdelki po
-poteku dela opisujejo njene dele, od infrastrukture in podatkov do sledenja poskusom, cevovoda za
-fino prilagajanje, strežbe in spremljanja modela, zadnji pa podaja rezultate.
+
 
 \input{chapters/04-02-arhitektura-sistema}
 \input{chapters/04-03-infrastruktura-in-gitops}

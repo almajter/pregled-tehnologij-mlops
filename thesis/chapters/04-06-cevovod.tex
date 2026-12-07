@@ -6,18 +6,18 @@ podatke, nauči model in ga ovrednoti.
 Prvi korak, \texttt{fetch\_data}, z ukazom \texttt{dvc get} prenese vse tri množice različice, ki jo
 določa oznaka Git v parametru \texttt{data\_rev}~\cite{ProjectRepo}.
 
-V vsakem učnem primeru je vprašanje sporočilo uporabnika, odgovor pa sporočilo modela, zato model
+Drugi korak, \texttt{train}, z metodo LoRA~\cite{Hu2022} fino prilagodi model GaMS-2B-Instruct na
+primerih, v katerih je vprašanje sporočilo uporabnika, odgovor pa sporočilo modela, zato model
 vedenje tutorja pridobi brez sistemskega poziva.
-S takimi primeri korak \texttt{train} nato z metodo LoRA~\cite{Hu2022} fino prilagodi model
-GaMS-2B-Instruct, nastavitve učenja, kot so rang, stopnja učenja in število epoh, pa so parametri
-cevovoda.
-Te parametre, zgoščene vrednosti podatkov in izgube korak zapiše v MLflow, model pa registrira kot
-novo različico modela \texttt{socratic-tutor}~\cite{ProjectRepo}.
+Nastavitve učenja, kot so rang, stopnja učenja in število epoh, so parametri cevovoda, ki jih korak
+skupaj z zgoščenimi vrednostmi podatkov in izgubami zapiše v MLflow, model pa registrira kot novo
+različico modela \texttt{socratic-tutor}~\cite{ProjectRepo}.
 
-Zadnji korak, \texttt{evaluate}, na 83 testnih vprašanj odgovori z osnovnim in s fino prilagojenim
-modelom, vsak odgovor pa oceni GaMS-9B-Instruct.
-Odgovor velja za sokratskega, če po oceni modela ne izda rešitve in učenca usmeri naprej ter če
-vsebuje vprašaj.
-Deleža sokratskih odgovorov obeh modelov korak zapiše v isti zagon MLflow~\cite{ProjectRepo}.
+Zadnji korak, \texttt{evaluate}, na testna vprašanja odgovori z osnovnim modelom, z osnovnim
+modelom, ki mu pred vprašanjem dodamo navodilo, naj bo sokratski tutor, in s fino prilagojenim
+modelom, pri čemer primerjava z navodilom pokaže, ali bi isto vedenje dosegli že s pozivom.
+Vse odgovore nato oceni GaMS-9B-Instruct, ki odgovor oceni kot sokratski, če ne vsebuje rešitve ali
+njenega ključnega dela in učenca usmeri naprej.
+Deleže sokratskih odgovorov in vse odgovore korak zapiše v isti zagon MLflow~\cite{ProjectRepo}.
 
 \input{chapters/04-06-slika-cevovod}

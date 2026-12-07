@@ -1,65 +1,58 @@
 \section{Temeljna načela in komponente MLOps}
 \label{razdelek:nacela}
 
-V tem razdelku je opisanih devet temeljnih načel (P1--P9) in devet tehničnih komponent MLOps
-(C1--C9), ki jih podpirajo~\cite{Kreuzberger2023}.
+Načela MLOps opisujejo, kaj naj sistem strojnega učenja zagotavlja, tehnične komponente pa so
+njegovi deli, ki to izvajajo.
+Devet načel (P1--P9) in devet komponent (C1--C9) je nastalo na podlagi pregleda literature in
+orodij ter intervjujev s strokovnjaki iz prakse~\cite{Kreuzberger2023}.
 
 \subsection{Temeljna načela MLOps}
 
 \begin{itemize}
-  \item P1 Avtomatizacija CI/CD.
-  Avtomatizacija CI/CD samodejno izvaja korake gradnje, testiranja, dostave in namestitve.
+  \item \textbf{P1 Avtomatizacija CI/CD} samodejno izvaja korake gradnje, testiranja, dostave in
+  namestitve.
   Ti koraki poleg programske kode zajemajo tudi model in cevovod strojnega učenja.
   Razvijalci hitro prejmejo povratne informacije o uspešnosti posameznih korakov, kar povečuje
   produktivnost razvoja.
 
-  \item P2 Orkestracija poteka dela.
-  Orkestracija poteka dela usklajuje izvajanje nalog cevovoda strojnega učenja na podlagi usmerjenih
-  acikličnih grafov (angl.\ \textit{directed acyclic graph}, DAG).
-  Grafi DAG določajo vrstni red izvajanja nalog glede na povezave in odvisnosti med
-  njimi.
+  \item \textbf{P2 Orkestracija poteka dela} usklajuje izvajanje nalog cevovoda strojnega učenja na
+  podlagi usmerjenih acikličnih grafov (angl.\ \textit{directed acyclic graph}, DAG).
+  Grafi DAG določajo vrstni red izvajanja nalog glede na povezave in odvisnosti med njimi.
 
-  \item P3 Ponovljivost.
-  Ponovljivost pomeni, da je mogoče poskus strojnega učenja
-  ponovno izvesti in pri tem dobiti enake rezultate.
+  \item \textbf{P3 Ponovljivost} pomeni, da je mogoče poskus strojnega učenja ponovno izvesti in pri
+  tem dobiti enake rezultate.
 
-  \item P4 Upravljanje različic.
-  Upravljanje različic zajema podatke, modele in programsko kodo.
+  \item \textbf{P4 Upravljanje različic} zajema podatke, modele in programsko kodo.
   S tem podpira ponovljivost in zagotavlja sledljivost.
 
-  \item P5 Sodelovanje.
-  Načelo sodelovanja zajema skupno delo s podatki, modeli in programsko kodo.
+  \item \textbf{P5 Sodelovanje} zajema skupno delo s podatki, modeli in programsko kodo.
   Poleg tehnične plati poudarja kulturo sodelovanja in komunikacije, katere cilj je zmanjšati
   ločenost med različnimi vlogami.
 
-  \item P6 Neprekinjeno učenje in vrednotenje.
-  Neprekinjeno učenje pomeni redno ponovno učenje modela na novih podatkih.
+  \item \textbf{P6 Neprekinjeno učenje in vrednotenje} pomeni redno ponovno učenje modela na novih
+  podatkih.
   Omogočajo ga komponenta za spremljanje, povratna zanka in avtomatiziran cevovod strojnega učenja.
-  Vsakemu ponovnemu učenju sledi vrednotenje, ki pokaže, kako se je spremenila kakovost
-  modela.
+  Vsakemu ponovnemu učenju sledi vrednotenje, ki pokaže, kako se je spremenila kakovost modela.
 
-  \item P7 Beleženje metapodatkov.
-  Beleženje metapodatkov zajema vsako nalogo cevovoda in vsak zagon učenja.
-  Med beležene metapodatke spadajo čas in trajanje učenja, uporabljeni parametri, dosežene metrike uspešnosti ter
-  podatki in programska koda, uporabljeni pri učenju.
+  \item \textbf{P7 Beleženje metapodatkov} zajema vsako nalogo cevovoda in vsak zagon učenja.
+  Med beležene metapodatke spadajo čas in trajanje učenja, uporabljeni parametri, dosežene metrike
+  uspešnosti ter podatki in programska koda, uporabljeni pri učenju.
   Tako je mogoče v celoti slediti posameznim poskusom.
 
-  \item P8 Neprekinjeno spremljanje.
-  Spremljanje redno preverja podatke, model, programsko kodo, infrastrukturne vire in uspešnost
-  napovedovanja nameščenega modela.
-  Namenjeno je odkrivanju napak in sprememb, ki lahko vplivajo na kakovost
-  sistema.
+  \item \textbf{P8 Neprekinjeno spremljanje} redno preverja podatke, model, programsko kodo,
+  infrastrukturne vire in uspešnost napovedovanja nameščenega modela.
+  Namenjeno je odkrivanju napak in sprememb, ki lahko vplivajo na kakovost sistema.
 
-  \item P9 Povratne zanke.
-  Prek povratnih zank se ugotovitve iz vrednotenja vračajo v razvoj.
+  \item \textbf{P9 Povratne zanke} vračajo ugotovitve iz vrednotenja v razvoj.
   Ena od njih na primer vodi od eksperimentiranja z modeli nazaj v inženiring značilk.
-  Druga povratna zanka poveže komponento za spremljanje z razporejevalnikom, ki sproži ponovno učenje~\cite{Kreuzberger2023}.
+  Druga poveže komponento za spremljanje z razporejevalnikom, ki sproži ponovno
+  učenje~\cite{Kreuzberger2023}.
 \end{itemize}
 
 \subsection{Tehnične komponente MLOps}
 
-Ena komponenta lahko podpira več načel hkrati, kot prikazuje
-tabela~\ref{tabela:nacela-komponente}~\cite{Kreuzberger2023}.
+Načela izvajajo tehnične komponente, pri čemer lahko ena komponenta podpira več načel hkrati, kot
+prikazuje tabela~\ref{tabela:nacela-komponente}~\cite{Kreuzberger2023}.
 
 \begin{table}[H]
   \centering
@@ -84,57 +77,42 @@ tabela~\ref{tabela:nacela-komponente}~\cite{Kreuzberger2023}.
 \end{table}
 
 \begin{itemize}
-  \item C1 Komponenta CI/CD.
-  Komponenta CI/CD samodejno izvaja korake gradnje, testiranja, dostave in namestitve (P1).
-  Ker razvijalcem sproti sporoča, ali so bili koraki uspešni, podpira tudi povratne zanke (P9).
-  Zgradi tudi artefakte z nalogami avtomatiziranega cevovoda strojnega učenja, ki jih ta uporablja
-  pri neprekinjenem učenju (P6).
+  \item \textbf{C1 Komponenta CI/CD} ob vsaki spremembi kode zažene gradnjo, testiranje, dostavo in
+  namestitev (P1).
+  Razvijalcem sproti sporoča, ali so bili koraki uspešni, in tako deluje kot povratna zanka (P9).
+  Gradi tudi artefakte nalog avtomatiziranega cevovoda strojnega učenja, na primer vsebniške slike,
+  ki jih ta uporablja pri neprekinjenem učenju (P6).
 
-  \item C2 Repozitorij izvorne kode.
-  Repozitorij izvorne kode hrani programsko kodo in njene različice (P4).
-  Več razvijalcev lahko vanj potrjuje in združuje svoje spremembe, kar omogoča skupno delo na
-  kodi (P5).
+  \item \textbf{C2 Repozitorij izvorne kode} hrani programsko kodo in njene različice (P4).
+  Več razvijalcev lahko vanj potrjuje in združuje svoje spremembe (P5).
 
-  \item C3 Orkestracija poteka dela.
-  Komponenta za orkestracijo poteka dela usklajuje naloge cevovoda z grafi DAG, ki določajo vrstni
-  red nalog in artefakte, ki jih posamezna naloga uporablja (P2).
-  Vsaka naloga lahko teče v ločenem okolju, na primer v vsebniku, zato je izvajanje ponovljivo (P3).
-  Ko je avtomatiziran cevovod sprožen, njegove naloge izvede samodejno in tako omogoča neprekinjeno
-  učenje (P6).
+  \item \textbf{C3 Komponenta za orkestracijo poteka dela} izvaja naloge cevovoda po grafu DAG, ki
+  poleg vrstnega reda nalog določa tudi artefakte, ki jih posamezna naloga uporablja (P2).
+  Vsaka naloga lahko teče v ločenem okolju, na primer v vsebniku (P3).
+  Ko je avtomatiziran cevovod sprožen, njegove naloge izvede brez ročnih posegov (P6).
 
-  \item C4 Shramba značilk.
-  Shramba značilk omogoča centralno upravljanje in ponovno uporabo značilk pri učenju modelov in
-  napovedovanju.
-  Nesprotna shramba zagotavlja zgodovinske vrednosti značilk za učenje in paketno napovedovanje,
-  sprotna shramba pa omogoča dostop z nizko zakasnitvijo za napovedovanje
-  nameščenega modela.
-  Za podporo upravljanju različic (P4) in ponovljivosti (P3) mora sistem omogočati tudi ponovno
-  pridobivanje podatkov, uporabljenih pri posameznem učenju.
+  \item \textbf{C4 Shramba značilk} centralno hrani značilke za učenje modelov in napovedovanje.
+  Nesprotna shramba (angl.\ \textit{offline store}) zagotavlja zgodovinske vrednosti značilk za učenje in paketno napovedovanje,
+  sprotna shramba (angl.\ \textit{online store}) pa dostop z nizko zakasnitvijo za napovedovanje nameščenega modela.
+  Omogočati mora tudi ponovno pridobivanje podatkov, uporabljenih pri posameznem učenju (P3, P4).
 
-  \item C5 Infrastruktura za učenje.
-  Infrastruktura za učenje zagotavlja računske vire, na primer grafične procesne enote.
-  Na njej tečeta eksperimentiranje in avtomatiziran cevovod strojnega učenja, zato je osnova za
-  neprekinjeno učenje (P6).
+  \item \textbf{C5 Infrastruktura za učenje} zagotavlja računske vire, na primer grafične procesne
+  enote.
+  Na njej tečeta eksperimentiranje in avtomatiziran cevovod strojnega učenja (P6).
 
-  \item C6 Register modelov.
-  Register modelov centralno hrani naučene modele skupaj z njihovimi metapodatki.
-  Za vsak model zabeleži različico in stanje, na primer, ali je pripravljen za namestitev
-  (P4), ter podatke in kodo, iz katerih je nastal, zato ga je mogoče znova ustvariti
-  (P3).
+  \item \textbf{C6 Register modelov} centralno hrani naučene modele skupaj z njihovimi metapodatki.
+  Za vsak model zabeleži različico in stanje, na primer, ali je pripravljen za namestitev (P4), ter
+  podatke in kodo, iz katerih je nastal (P3).
 
-  \item C7 Shramba metapodatkov.
-  Shramba metapodatkov beleži metapodatke vsake naloge cevovoda in vsakega zagona učenja (P7).
-  Med njimi so tudi različice podatkov in kode, uporabljenih pri učenju posameznega modela (P4).
+  \item \textbf{C7 Shramba metapodatkov} hrani metapodatke nalog cevovoda in zagonov učenja (P7),
+  med njimi tudi različice uporabljenih podatkov in kode (P4).
   Lahko je vgrajena v orkestrator ali povezana z registrom modelov.
 
-  \item C8 Strežba modelov.
-  Komponenta za strežbo modelov z naučenim modelom napoveduje na novih podatkih.
-  Model vanjo samodejno namesti komponenta CI/CD s cevovodom za neprekinjeno
-  namestitev (P1).
+  \item \textbf{C8 Komponenta za strežbo modelov} z naučenim modelom napoveduje na novih podatkih.
+  Model vanjo namesti komponenta CI/CD s cevovodom za neprekinjeno namestitev (P1).
 
-  \item C9 Komponenta za spremljanje.
-  Komponenta za spremljanje neprekinjeno preverja uspešnost napovedovanja modela, na primer točnost
-  napovedi, ter infrastrukturo, CI/CD in orkestracijo (P8).
-  Ko je presežen določen prag, informacijo prek povratnih zank posreduje eksperimentiranju,
-  cevovodu za inženiring značilk ali razporejevalniku (P9)~\cite{Kreuzberger2023}.
+  \item \textbf{C9 Komponenta za spremljanje} opazuje uspešnost napovedovanja modela, na primer
+  točnost napovedi, ter infrastrukturo, CI/CD in orkestracijo (P8).
+  Ko je presežen določen prag, informacijo posreduje eksperimentiranju, cevovodu za inženiring
+  značilk ali razporejevalniku (P9)~\cite{Kreuzberger2023}.
 \end{itemize}

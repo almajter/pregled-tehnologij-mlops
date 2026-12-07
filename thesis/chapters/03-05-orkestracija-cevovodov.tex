@@ -1,12 +1,11 @@
 \section{Orkestracija cevovodov}
 \label{razdelek:orkestracija}
 
-Tehnologije za orkestracijo cevovodov sodijo h komponenti C3.
-Določajo zaporedje nalog in upoštevajo odvisnosti med njimi~\cite{Kreuzberger2023}.
-Apache Airflow, Kubeflow Pipelines in Argo Workflows se razlikujejo predvsem po načinu zapisa
-potekov dela in infrastrukturi, na kateri se izvajajo.
-Kubeflow Pipelines in Argo Workflows se izvajata v okolju Kubernetes
-(razdelek~\ref{razdelek:vsebniki}).
+Tehnologije za orkestracijo cevovodov (C3) določajo zaporedje nalog in upoštevajo odvisnosti med
+njimi~\cite{Kreuzberger2023}.
+Apache Airflow, Kubeflow Pipelines in Argo Workflows se pri tem razlikujejo predvsem po načinu zapisa
+potekov dela in po infrastrukturi, saj se Kubeflow Pipelines in Argo Workflows izvajata v okolju
+Kubernetes (razdelek~\ref{razdelek:vsebniki}).
 
 \subsection{Apache Airflow}
 
@@ -21,7 +20,8 @@ Airflow lahko poteke dela zaganja ob določenem času ali ob določenih dogodkih
 Potek dela se lahko na primer samodejno zažene, ko drug potek dela posodobi podatkovno zbirko, od
 katere je odvisen~\cite{AirflowDocs}.
 Tako je mogoče ponovno učenje sprožiti ob razpoložljivosti novih podatkov (P6)~\cite{Kreuzberger2023}.
-Neuspešne naloge samodejno ponovno izvede do nastavljenega števila ponovitev, stanje vsake naloge
+
+Med izvajanjem Airflow neuspešne naloge samodejno ponovi do nastavljenega števila ponovitev, stanje vsake naloge
 pa beleži.
 V spletnem uporabniškem vmesniku lahko poteke dela pregledujemo, upravljamo in v njih odpravljamo
 napake~\cite{AirflowDocs}.
@@ -76,3 +76,9 @@ Kubernetes.
 Ni omejeno na cevovode strojnega učenja, temveč se uporablja tudi za obdelavo podatkov, avtomatizacijo
 infrastrukture in CI/CD.
 Uporabljajo ga tudi drugi projekti, med njimi KFP~\cite{ArgoWorkflows}.
+
+Airflow je primeren predvsem, kadar cevovodi strojnega učenja tečejo skupaj s podatkovnimi
+cevovodi in povezujejo različne zunanje sisteme~\cite{AirflowDocs}, Kubeflow Pipelines pa, kadar
+cevovodi tečejo v okolju Kubernetes in želimo poleg zaporedja korakov beležiti tudi njihove
+artefakte~\cite{KFPDocs}.
+

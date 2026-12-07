@@ -56,7 +56,7 @@ strojnega učenja, cevovodov CI/CD in orkestracije~\cite{Kreuzberger2023}.
 Prometheus se lahko neposredno poveže z orodji za strežbo modelov, ki objavljajo metrike v
 ustreznem formatu.
 Tak primer je vLLM, ki objavlja zakasnitev zahtev, čas do prvega žetona, število tvorjenih žetonov,
-zasedenost predpomnilnika KV in druge metrike izvajanja LLM~\cite{vLLMDocs}.
+zasedenost pomnilnika za ključe in vrednosti in druge metrike izvajanja LLM~\cite{vLLMDocs}.
 
 \subsection{Grafana}
 
@@ -71,13 +71,14 @@ podatkov.
 V platformi lahko za izbrane metrike določimo tudi pravila za opozorila, ki jih Grafana pošlje prek
 različnih kanalov obveščanja~\cite{GrafanaDocs}.
 
+
+
 \subsection{Povratna zanka do ponovnega učenja}
 
 Po splošni arhitekturi MLOps komponenta za spremljanje ob preseženem pragu prek povratne zanke
 obvesti razporejevalnik, ki znova zažene avtomatiziran cevovod
 (razdelek~\ref{razdelek:arhitektura}).
-
-Prometheus na podlagi pravil zazna neželeno stanje, na primer povečano zakasnitev, in opozorilo
+V tej zanki Prometheus na podlagi pravil zazna neželeno stanje, na primer povečano zakasnitev, in opozorilo
 preda komponenti Alertmanager.
 Alertmanager lahko opozorilo poleg obvestil po elektronski pošti ali v klepetalnicah pošlje tudi
 kot zahtevo HTTP POST na poljuben naslov~\cite{PrometheusDocs}.
@@ -91,7 +92,7 @@ ki pogojev ne izpolnjuje.
 Kadar takojšen odziv ni potreben, se lahko ponovno učenje izvaja tudi po urniku, na primer s
 ponavljajočim se zagonom v KFP~\cite{KFPDocs}.
 
-Pri LLM so del povratne zanke tudi povratne informacije ljudi (razdelek~\ref{razdelek:llm}).
+Pri LLM so del povratne zanke tudi povratne informacije ljudi.
 Primeri, ki nastanejo iz njih, se lahko dodajo v podatkovno zbirko z upravljanjem različic
 (razdelek~\ref{razdelek:podatki}), nova različica podatkov pa nato sproži ponovno fino prilagajanje,
 tako kot pri drugih modelih ob novih podatkih sproži ponovno učenje

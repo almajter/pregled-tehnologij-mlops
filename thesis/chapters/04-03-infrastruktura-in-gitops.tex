@@ -14,13 +14,14 @@ v mapi~\cite{ProjectRepo}.
 
 Pred prvo sinhronizacijo ročno ustvarimo imenska prostora \texttt{mlops} in \texttt{model-serving}
 s ključi za S3 in vmesnik vLLM, ki ne smejo biti v javnem repozitoriju.
-Aplikacije nato ročno sinhroniziramo po vrsti odvisnosti, najprej NVIDIA GPU Operator, ki namesti
-gonilnik za grafično kartico~\cite{GPUOperatorDocs}, nato CloudNativePG, PostgreSQL, SeaweedFS in
+Aplikacije nato ročno sinhroniziramo po vrsti odvisnosti, najprej NVIDIA GPU Operator, nato CloudNativePG, PostgreSQL, SeaweedFS in
 MLflow ter na koncu Kubeflow Pipelines, vLLM in Open WebUI.
+GPU Operator gonilnik namesti iz lastne slike vsebnika, ki sliki gonilnika NVIDIA doda pakete jedra
+CentOS Stream za vozlišče, zgradi pa jo GitHub Actions ob vsaki njeni spremembi~\cite{ProjectRepo}.
 
 V imenski prostor \texttt{kubeflow} nato skopiramo ključa, v prazno vedro (angl.\
 \textit{bucket}) \texttt{dvc} v SeaweedFS z ukazom \texttt{dvc push --all-tags} naložimo vse
-različice podatkov~\cite{DVCDocs}, cevovod pa prevedemo in naložimo v Kubeflow Pipelines.
+različice podatkov~\cite{DVCDocs}, cevovod pa v Kubeflow Pipelines naloži opravilo GitLab CI.
 Strežnik vLLM za tutorja ob zagonu prenese model iz registra MLflow, zato deluje šele po prvem
 zagonu cevovoda, povezavo Open WebUI do njega pa nastavimo v spletnem vmesniku~\cite{ProjectRepo}.
 Oba strežnika vLLM si kartico delita z deljenjem po času (angl.\ \textit{time-slicing}), ki

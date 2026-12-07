@@ -13,22 +13,23 @@ Njihov razvoj je izrazito eksperimentalen, zajema preizkušanje različnih podat
 algoritmov in hiperparametrov, zato je poleg beleženja dogodkov potrebno še beleženje posameznih poskusov 
 ter uporabljenih podatkov in parametrov~\cite{Kazmierczak2020}.
 
-Razširita se tudi neprekinjena integracija in dostava, saj lahko nova različica modela nastane brez
+Podobno se razširita neprekinjena integracija in dostava, saj lahko nova različica modela nastane brez
 spremembe programske kode, na primer s ponovnim učenjem na novih podatkih.
 Neprekinjena integracija zato poleg programske kode vključuje tudi preverjanje podatkov, njihove
 strukture in modelov.
 Neprekinjena dostava ne zajema več le namestitve aplikacije, temveč tudi celotnega cevovoda za učenje, 
 ki samodejno ustvarja nove različice modela~\cite{Kazmierczak2020}.
 
-Razširi se tudi spremljanje delovanja, saj se lahko uspešnost modela po namestitvi sčasoma
+Po namestitvi se razširi še spremljanje delovanja, saj se lahko uspešnost modela sčasoma
 poslabša, na primer zaradi sprememb v porazdelitvi vhodnih podatkov glede na podatke, uporabljene
 pri učenju.
 Poleg spremljanja delovanja aplikacije je zato potrebno tudi spremljanje odmika podatkov
 in uspešnosti modela~\cite{Kazmierczak2020}.
 
-Novost MLOps je neprekinjeno učenje (angl.\ \textit{continuous training}, CT), pri katerem se
+Novost, ki je DevOps ne pozna, pa je neprekinjeno učenje (angl.\ \textit{continuous training}, CT), pri katerem se
 ponovno učenje modela samodejno sproži po urniku, ob razpoložljivosti novih podatkov ali ob
 poslabšanju njegove uspešnosti~\cite{Kazmierczak2020}.
 
-Opisane razširitve v nadaljevanju ustrezajo načelom MLOps P1 (razširjena CI/CD), P6
-(neprekinjeno učenje), P7 (beleženje metapodatkov) in P8 (razširjeno spremljanje).
+Opisane razširitve ustrezajo načelom MLOps P1 (avtomatizacija CI/CD), P6 (neprekinjeno učenje in
+vrednotenje), P7 (beleženje metapodatkov) in P8 (neprekinjeno spremljanje), ki so skupaj z
+ostalimi načeli opisana v razdelku~\ref{razdelek:nacela}.

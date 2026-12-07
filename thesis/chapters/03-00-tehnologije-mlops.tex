@@ -1,28 +1,28 @@
-\chapter{Tehnologije MLOps}
+\chapter{Tehnologije}
 \label{poglavje:tehnologije}
 
-Tehnične komponente C1--C9 so opisane splošno, z zmožnostmi, ki jih mora zagotavljati sistem MLOps,
-ne pa s konkretnimi tehnologijami.
-V praksi lahko zanje uporabimo različne odprtokodne in komercialne tehnologije, pri čemer lahko
-ena tehnologija združuje več komponent hkrati, na primer Kubeflow Pipelines kot orkestrator
-poteka dela (C3) z vgrajeno shrambo metapodatkov (C7) ali MLflow s shrambo metapodatkov (C7) in
-registrom modelov (C6).
-Posamezna komponenta pa je lahko sestavljena tudi iz več tehnologij, ki se medsebojno dopolnjujejo, 
-na primer Prometheus in Grafana pri spremljanju delovanja (C9).
-Kubernetes je med komponentami naveden pri infrastrukturi za učenje (C5), na njem pa delujejo še
-tehnologije drugih komponent, na primer cevovodi Kubeflow (C3) in strežba modelov
-(C8).
-Podatki za učenje lahko prihajajo tudi neposredno iz običajne podatkovne shrambe, upravljanje
-različic (P4) pa velja za podatke, modele in kodo~\cite{Kreuzberger2023}.
-Za različice podatkov zunaj shrambe značilk med komponentami C1--C9 ni posebne komponente.
-Take različice upravljata orodji DVC~\cite{DVCDocs} in lakeFS~\cite{LakeFSDocs}, ki sta
-zato v tabeli označeni pri komponenti C4 z zvezdico.
+Tehnične komponente C1--C9 iz poglavja~\ref{poglavje:principi} opisujejo zmožnosti, ki jih mora
+zagotavljati sistem MLOps, ne pa konkretnih tehnologij.
+V praksi lahko zanje uporabimo različne odprtokodne in komercialne tehnologije, ki ne ustrezajo vedno natanko
+eni komponenti.
+Ena tehnologija lahko združuje več komponent, na primer Kubeflow Pipelines orkestracijo poteka dela
+(C3) in shrambo metapodatkov (C7), MLflow pa shrambo metapodatkov (C7) in register modelov (C6).
+Ena komponenta pa je lahko sestavljena iz več tehnologij, ki se dopolnjujejo, na primer spremljanje
+delovanja (C9) iz Prometheusa in Grafane.
 
-V tem poglavju so opisane izbrane tehnologije, razdelki pa si sledijo od infrastrukture, na kateri
-tečejo ostale tehnologije, do upravljanja podatkov, sledenja poskusom, upravljanja izvorne kode in
-CI/CD, orkestracije cevovodov ter strežbe in spremljanja modelov.
-Pregled tehnologij po tehničnih komponentah C1--C9 je podan v
-tabeli~\ref{tabela:tehnologije-komponente}.
+Kubernetes je naveden pri infrastrukturi za učenje (C5), na njem pa tečejo tudi tehnologije drugih
+komponent, na primer Kubeflow Pipelines (C3) in strežba modelov (C8).
+Tudi podatki za učenje lahko namesto iz shrambe značilk prihajajo neposredno iz običajne podatkovne
+shrambe, upravljanje različic (P4) pa velja tudi zanje~\cite{Kreuzberger2023}.
+Za različice takih podatkov med komponentami C1--C9 ni posebne komponente, zato sta orodji
+DVC~\cite{DVCDocs} in lakeFS~\cite{LakeFSDocs}, ki jih upravljata, v tabeli označeni pri
+komponenti C4 z zvezdico.
+
+Izbrane tehnologije je mogoče namestiti v lastni infrastrukturi, skupaj pa pokrivajo vse
+komponente C1--C9, kot prikazuje tabela~\ref{tabela:tehnologije-komponente}.
+Zato niso vključene upravljane platforme v oblaku, kot sta Amazon SageMaker in Google Vertex AI.
+Razdelki si sledijo od infrastrukture, na kateri tečejo ostale tehnologije, do strežbe in
+spremljanja modelov.
 
 \begin{table}[H]
   \centering

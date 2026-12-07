@@ -11,8 +11,8 @@ Oboje pogosto združuje ena platforma, na primer MLflow~\cite{Kreuzberger2023} a
 
 \subsection{MLflow}
 
-MLflow je odprtokodna platforma za upravljanje življenjskega cikla modelov strojnega učenja.
-MLflow vključuje več komponent, med katerimi sta sledenju poskusom in upravljanju modelov namenjeni
+MLflow je odprtokodna platforma za sledenje poskusom, vodenje različic modelov in njihovo namestitev.
+Vključuje več komponent, med katerimi sta sledenju poskusom in upravljanju modelov namenjeni
 MLflow Tracking in MLflow Model Registry~\cite{MLflowDocs}.
 
 MLflow Tracking beleži parametre, metrike in artefakte, ki nastanejo med zagoni
@@ -27,9 +27,7 @@ ki omogoča sodelovanje več uporabnikov.
 Strežnik lahko metapodatke zagonov hrani v podatkovni bazi, kot je PostgreSQL, večje datoteke pa v
 shrambi artefaktov, kot je Amazon S3.
 Strežnik lahko posreduje tudi zahteve za artefakte, zato odjemalci datoteke shranjujejo in
-pridobivajo brez neposrednega dostopa do shrambe.
-MLflow zagotavlja tudi programske vmesnike za beleženje podatkov neposredno iz programske kode za
-učenje modelov~\cite{MLflowDocs}.
+pridobivajo brez neposrednega dostopa do shrambe~\cite{MLflowDocs}.
 
 MLflow Model Registry je centraliziran register modelov.
 V njem se shranjujejo posamezne različice modelov skupaj z metapodatki, vsaka različica pa je
@@ -76,7 +74,7 @@ uporabnika.
 Odjemalska knjižnica je odprtokodna, za nekatere funkcije platforme pa je
 potrebna komercialna licenca~\cite{WandbDocs}.
 
-MLflow je odprtokoden, zato lahko infrastrukturo za sledenje poskusom in upravljanje modelov
-vzpostavimo sami.
-Pri W\&B je na voljo še samodejno iskanje hiperparametrov, proizvajalec pa za hiter začetek
-priporoča upravljano storitev v oblaku~\cite{WandbDocs}.
+MLflow je odprtokoden, zato je primeren, kadar želimo platformo v celoti upravljati sami, na primer
+v lastni gruči Kubernetes.
+W\&B ponuja še samodejno iskanje hiperparametrov, proizvajalec pa za hiter začetek priporoča
+upravljano storitev v oblaku~\cite{WandbDocs}.

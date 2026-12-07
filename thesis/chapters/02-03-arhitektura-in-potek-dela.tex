@@ -5,14 +5,11 @@ Tehnične komponente C1--C9 se povežejo v potek dela, ki je v splošnem razdelj
 sicer na začetek projekta, cevovod za inženiring značilk, eksperimentiranje in avtomatiziran
 cevovod strojnega učenja.
 Potek dela ni strogo zaporeden, saj se ugotovitve iz eksperimentiranja in spremljanja modela prek
-povratnih zank vračajo v prejšnje stopnje~\cite{Kreuzberger2023}.
-Slika~\ref{slika:arhitektura-mlops} prikazuje arhitekturo in potek dela.
+povratnih zank vračajo v prejšnje stopnje.
+Arhitektura, ki jo prikazuje slika~\ref{slika:arhitektura-mlops}, ni vezana na določene tehnologije,
+zato lahko za vsak primer izberemo tiste, ki mu najbolj ustrezajo~\cite{Kreuzberger2023}.
 
 \input{chapters/02-03-slika-arhitektura}
-
-Arhitektura ni vezana na določene tehnologije, zato lahko za vsak primer izberemo tiste, ki mu
-najbolj ustrezajo~\cite{Kreuzberger2023}.
-Pregled teh tehnologij po komponentah je podan v poglavju~\ref{poglavje:tehnologije}.
 
 Projekt se začne s poslovnim problemom, ki bi ga bilo mogoče rešiti s strojnim učenjem.
 Nato se zasnuje arhitektura sistema in izberejo tehnologije, poslovni cilj pa se prevede v problem
@@ -40,7 +37,7 @@ To ponavljanje imenujemo inženiring modela, njegov cilj pa je najti algoritem i
 katerimi je model najuspešnejši.
 Na koncu se koda za učenje in koda avtomatiziranega cevovoda strojnega učenja potrdita v
 repozitorij izvorne kode, vsaka potrditev pa samodejno sproži komponento CI/CD, ki zgradi artefakte
-z nalogami cevovoda, jih testira in shrani~\cite{Kreuzberger2023}.
+nalog cevovoda, na primer vsebniške slike, jih testira in shrani~\cite{Kreuzberger2023}.
 
 Shranjene artefakte uporablja avtomatiziran cevovod strojnega učenja, ki deluje na infrastrukturi
 za učenje, njegove naloge pa usklajuje komponenta za orkestracijo poteka dela.
@@ -64,3 +61,13 @@ Ponovno učenje se lahko sproži po urniku ali ob novih podatkih, samodejno pa t
 komponenta za spremljanje zazna odmik podatkov.
 V vseh teh primerih razporejevalnik znova zažene avtomatiziran cevovod, ki model nauči na novih
 podatkih~\cite{Kreuzberger2023}.
+
+Opisani potek dela je v celoti avtomatiziran, v praksi pa so sistemi pogosto avtomatizirani le
+delno, zato jih Google razvršča v tri stopnje zrelosti MLOps~\cite{Kazmierczak2020}.
+Na stopnji 0 so vsi koraki, od priprave podatkov do namestitve modela, ročni, zato se model ponovno
+nauči le redko.
+Stopnja 1 učenje avtomatizira s cevovodom, ki se lahko samodejno sproži ob novih podatkih, za kar
+potrebuje tudi shrambo metapodatkov in register modelov.
+Stopnja 2 doda še sistem CI/CD, ki samodejno gradi, testira in namešča sam cevovod, zato lahko nove
+zamisli hitro preizkusimo in namestimo.
+

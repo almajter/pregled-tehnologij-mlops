@@ -98,17 +98,6 @@ TODO:\ opis diplome v angleščini
 % prazna stran
 \clearemptydoublepage{}
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% zahvala
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\thispagestyle{empty}\mbox{}\vfill\null\it%
-\noindent
-Na tem mestu bi se rad zahvalil družini za podporo v času mojega študija in mentorju izr.\ prof.\ dr.\ Slavku Žitniku za vso pomoč pri pisanju diplomskega dela.
-\rm\normalfont{}
-
-% prazna stran
-\clearemptydoublepage{}
-
 % prazna stran
 \clearemptydoublepage{}
 
@@ -148,6 +137,10 @@ Na tem mestu bi se rad zahvalil družini za podporo v času mojega študija in m
   {\bf CRD}     & custom resource definition                      & opredelitev lastne vrste vira            \\
   {\bf MAE}     & mean absolute error                             & povprečna absolutna napaka               \\
   {\bf HTTP}    & hypertext transfer protocol                     & protokol za prenos hiperteksta           \\
+  {\bf API}     & application programming interface               & programski vmesnik                       \\
+  {\bf gRPC}    & gRPC remote procedure calls                     & ---                                      \\
+  {\bf S3}      & Simple Storage Service                          & ---                                      \\
+  {\bf YAML}    & YAML ain't markup language                      & ---                                      \\
 \end{tabular}
 
 
@@ -166,7 +159,16 @@ Na tem mestu bi se rad zahvalil družini za podporo v času mojega študija in m
 \noindent\textbf{Avtor:} \tauthor{}
 \bigskip
 
-\noindent TODO:\ Povzetek diplomskega dela v slovenščini.
+\noindent Diplomsko delo pregleda načela MLOps in tehnologije, ki jih podpirajo, nato pa izbrane
+tehnologije poveže v primer uporabe.
+Načela so predstavljena skupaj s posebnostmi velikih jezikovnih modelov, tehnologije pa po
+tehničnih komponentah, ki jih izvajajo.
+V primeru uporabe z Argo CD, DVC, Kubeflow Pipelines, MLflow in vLLM na gruči OKD z metodo LoRA fino
+prilagodimo slovenski jezikovni model GaMS-2B-Instruct, da se vede kot sokratski tutor.
+Fino prilagojeni model se vede bolj sokratsko kot osnovni model, tudi če ta v pozivu dobi navodilo,
+vrednotenje z drugim jezikovnim modelom pa se je izkazalo za premalo zanesljivo.
+Sistem v celoti ali delno podpira večino načel MLOps, ne pa povratnih zank, zato je med stopnjama
+zrelosti 0 in 1.
 
 \bigskip
 
@@ -187,7 +189,16 @@ Na tem mestu bi se rad zahvalil družini za podporo v času mojega študija in m
 \noindent\textbf{Author:} \tauthor{}
 \bigskip
 
-\noindent TODO:\ Abstract of the thesis in English.
+\noindent The thesis reviews the principles of MLOps and the technologies that support them, and then
+combines selected technologies in a use case.
+The principles are presented together with the specifics of large language models, and the
+technologies by the technical components they implement.
+In the use case, we use Argo CD, DVC, Kubeflow Pipelines, MLflow and vLLM on an OKD cluster to
+fine-tune the Slovene language model GaMS-2B-Instruct with LoRA so that it acts as a Socratic tutor.
+The fine-tuned model behaves more Socratically than the base model, even when the base model is
+instructed in the prompt, while evaluation with another language model proved not reliable enough.
+The system fully or partly supports most MLOps principles, but not feedback loops, so it lies
+between maturity levels 0 and 1.
 \bigskip
 
 \noindent\textbf{Keywords:} \tkeywordsEn.

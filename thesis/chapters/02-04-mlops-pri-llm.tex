@@ -8,8 +8,6 @@ Te prilagoditve združuje pristop LLMOps (angl.\ \textit{Large Language Model Op
 razširja MLOps, tako kot MLOps razširja DevOps.
 Zajema prakse in orodja, ki podpirajo fino prilagajanje, namestitev in spremljanje
 LLM~\cite{DiazDeArcaya2024}.
-V tem razdelku so opisane spremembe, ki jih LLM prinesejo v potek dela iz
-razdelka~\ref{razdelek:arhitektura}.
 
 LLM se običajno ne učijo od začetka, temveč izhajajo iz modela, vnaprej naučenega na splošnih
 podatkih, ki ga nato prilagodimo določeni nalogi ali področju~\cite{Hu2022}.
@@ -38,5 +36,5 @@ Strežba LLM zahteva veliko računskih virov in je lahko draga~\cite{DiazDeArcay
 Strežnik zato hkrati obdeluje več zahtev, pri čemer mora učinkovito upravljati pomnilnik za ključe
 in vrednosti mehanizma pozornosti (angl.\ \textit{key-value cache}), na primer z metodo
 PagedAttention, ki jo uporablja vLLM (razdelek~\ref{razdelek:strezba})~\cite{vLLMDocs}.
-Spremljanje poleg uspešnosti modela zajema tudi pozive in halucinacije ter operativne metrike, kot
-sta odzivni čas in število zahtev~\cite{DiazDeArcaya2024}.
+Med strežbo je treba poleg uspešnosti modela spremljati tudi pozive, halucinacije in operativne
+metrike, kot sta odzivni čas in število zahtev~\cite{DiazDeArcaya2024}.

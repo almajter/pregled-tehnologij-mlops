@@ -1,3 +1,43 @@
 \section{Rezultati}
 \label{razdelek:tutor-rezultati}
 
+Rezultati so iz zagona cevovoda na različici podatkov \texttt{data-v3} s 500 učnimi,
+50 validacijskimi in 100 testnimi primeri.
+Model je bil fino prilagojen v treh epohah z rangom LoRA 16 in stopnjo učenja $2 \cdot 10^{-4}$,
+učenje na grafični kartici pa je trajalo 113~sekund.
+Ob koncu učenja je izguba na učni množici znašala 0,23, na validacijski pa 1,44, delež pravilno
+napovedanih žetonov pa 93~\% na učni in 72~\% na validacijski množici.
+Razlika kaže, da se model deloma preveč prilagodi učnim primerom (angl.\ \textit{overfitting}).
+Dva zagona z enakimi parametri in podatki sta dala enake izgube in ocene, kar potrjuje
+ponovljivost (P3)~\cite{ProjectRepo}.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l|c|c}
+    \hline
+    Model                     & Sokratski po oceni sodnika & Vsebuje vprašanje \\
+    \hline
+    Osnovni                   & 73                         & 1                 \\
+    Osnovni z navodilom       & 77                         & 0                 \\
+    Fino prilagojeni          & 99                         & 86                \\
+    \hline
+  \end{tabular}
+  \caption{Število odgovorov od 100 testnih vprašanj.}
+  \label{tabela:tutor-rezultati}
+\end{table}
+
+Po oceni modela GaMS-9B-Instruct je fino prilagojeni model sokratski pri 99 od 100 vprašanj,
+osnovni model pri 73 in osnovni model z navodilom pri 77 (tabela~\ref{tabela:tutor-rezultati}).
+Ročni pregled je pokazal, da je sodnik preveč popustljiv, saj vseh 25 pregledanih odgovorov
+osnovnega modela, ki jih je ocenil kot sokratske, neposredno odgovori na vprašanje, na primer
+\enquote{Največje število, ki deli 18 in 24, je 6.}
+Zato je dodano še preprosto merilo, ali odgovor vsebuje vprašanje.
+To velja za 86 odgovorov fino prilagojenega modela, za en odgovor osnovnega modela in za
+nobenega z navodilom.
+Osnovni model navodila v pozivu ne upošteva, vedenje tutorja pa pridobi šele s finim
+prilagajanjem.
+
+Nekatera vprašanja fino prilagojenega modela učencu ne pomagajo, na primer \enquote{Ali je to
+vprašanje za vas ali za koga drugega?}
+Sodnik tudi takšne odgovore oceni kot sokratske.

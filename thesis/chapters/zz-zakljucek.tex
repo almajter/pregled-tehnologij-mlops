@@ -1,35 +1,66 @@
 \chapter{Zaključek}
 
-% TODO: besedilo zaključka
-Tabela~\ref{tabela:tutor-nacela} povzema, kako zgrajeni sistem podpira posamezna načela MLOps.
+Diplomsko delo pregleda načela MLOps in tehnologije, ki jih podpirajo, nato pa izbrane tehnologije
+poveže v potek dela za fino prilagajanje in strežbo jezikovnega modela.
+Ta potek teče v eni gruči OKD z eno grafično kartico, kjer Kubeflow Pipelines prevzame različico
+podatkov iz DVC, z metodo LoRA fino prilagodi model GaMS-2B-Instruct in ga ovrednoti, MLflow pa
+zapiše parametre, metrike in novo različico modela, ki jo nato streže vLLM~\cite{ProjectRepo}.
+
+Fino prilagojeni model se vede bolj sokratsko kot osnovni model, tudi če ta v pozivu dobi navodilo
+(razdelek~\ref{razdelek:tutor-rezultati}).
+Ocena drugega jezikovnega modela pri tem ni zanesljiva, saj je sodnik kot sokratske ocenil tudi
+odgovore, ki neposredno povedo rešitev, zato bi za zanesljivejše vrednotenje potrebovali ročno
+označen testni nabor ali natančnejša merila za sodnika.
+
+Kako zgrajeni sistem podpira posamezna načela MLOps, povzema tabela~\ref{tabela:tutor-nacela}.
 
 \begin{table}[H]
   \centering
   \small
-  \begin{tabular}{p{0.34\textwidth}|p{0.58\textwidth}}
+  \begin{tabular}{p{0.28\textwidth}|p{0.1\textwidth}|p{0.5\textwidth}}
     \hline
-    Načelo                                & Podpora v sistemu                                      \\
+    Načelo                                & Podpora & Opis                                          \\
     \hline
-    P1 Avtomatizacija CI/CD               & Argo CD namesti sistem iz repozitorija Git, GitHub
-    Actions pa ob spremembi samodejno zgradi sliko vsebnika z gonilnikom grafične kartice.         \\
-    P2 Orkestracija poteka dela           & Kubeflow Pipelines izvede korake prevzema podatkov,
-    učenja in vrednotenja.                                                                         \\
-    P3 Ponovljivost                       & Različice modelov, knjižnic in podatkov so točno
-    določene v kodi, zato je mogoče učenje ponoviti z enakimi vhodi.                                               \\
-    P4 Upravljanje različic               & Različice kode in nastavitev hrani Git, podatkov DVC,
-    modelov pa register modelov MLflow.                                                            \\
-    P5 Sodelovanje                        & Koda, nastavitve in kazalci DVC na podatke so v enem
-    javnem repozitoriju, poskusi in modeli pa so vidni v spletnem vmesniku MLflow.                        \\
-    P6 Neprekinjeno učenje in vrednotenje & Vsak ročno sprožen zagon cevovoda nauči model in ga z
-    isto metriko na isti testni množici primerja z osnovnim modelom.                                \\
-    P7 Beleženje metapodatkov             & MLflow za vsak zagon zapiše parametre, različico
-    podatkov, metrike in model.                                                                    \\
-    P8 Neprekinjeno spremljanje           & Prometheus zbira metrike strežnika vLLM, nadzorna plošča
-    pa prikazuje obremenitev in odzivni čas.                                                       \\
-    P9 Povratne zanke                     & Rezultati vrednotenja so podlaga za odobritev nove
-    različice modela, ponovno učenje pa se ne sproži samodejno.                                      \\
+    P1 Avtomatizacija CI/CD               & Delno   & Ob spremembi kode GitLab CI prevede cevovod in
+    ga naloži v Kubeflow Pipelines, GitHub Actions pa zgradi sliko vsebnika z gonilnikom grafične
+    kartice. Argo CD namesti sistem iz repozitorija Git, sinhronizacija pa je ročna.                \\
+    P2 Orkestracija poteka dela           & Da      & Kubeflow Pipelines izvede korake prevzema
+    podatkov, učenja in vrednotenja.                                                                \\
+    P3 Ponovljivost                       & Da      & Različice modelov, knjižnic in podatkov so
+    točno določene v kodi, dva zagona z enakimi vhodi pa dasta enak rezultat.                       \\
+    P4 Upravljanje različic               & Da      & Različice kode in nastavitev hrani Git,
+    podatkov DVC, modelov pa register modelov MLflow.                                               \\
+    P5 Sodelovanje                        & Da      & Koda, nastavitve in kazalci DVC na podatke
+    so v enem javnem repozitoriju, poskusi in modeli pa so vidni v spletnem vmesniku MLflow.        \\
+    P6 Neprekinjeno učenje in vrednotenje & Delno   & Vsak zagon cevovoda nauči model in ga na
+    isti testni množici primerja z osnovnim modelom, zagon pa je sprožen ročno.                     \\
+    P7 Beleženje metapodatkov             & Da      & MLflow za vsak zagon zapiše parametre,
+    različico podatkov, metrike, odgovore na testna vprašanja in model.                             \\
+    P8 Neprekinjeno spremljanje           & Delno   & Prometheus zbira metrike strežnika vLLM,
+    nadzorna plošča pa prikazuje obremenitev in odzivni čas. Kakovost odgovorov ni spremljana,
+    opozorila pa niso nastavljena.                                                                  \\
+    P9 Povratne zanke                     & Ne      & Pogovori iz Open WebUI se ne vračajo v
+    podatke, ponovno učenje pa se ne sproži samodejno.                                              \\
     \hline
   \end{tabular}
   \caption{Podpora načelom MLOps v sistemu.}
   \label{tabela:tutor-nacela}
 \end{table}
+
+Po stopnjah zrelosti MLOps iz razdelka~\ref{razdelek:arhitektura} je sistem med stopnjo 0 in
+stopnjo 1~\cite{Kazmierczak2020}.
+Stopnji 1 ustreza avtomatiziran in ponovljiv cevovod za učenje, ki ga GitLab CI ob vsaki spremembi
+kode prevede in naloži.
+Do nje mu manjka samodejni zagon ob novih podatkih, saj cevovod sprožimo ročno, ročno pa v
+repozitoriju Git zapišemo tudi novo različico modela za namestitev.
+
+Poleg ročnih korakov si oba strežnika vLLM delita eno grafično kartico, ki pri deljenju po času
+pomnilnika ne loči, zato lahko en proces porabi pomnilnik drugega~\cite{GPUOperatorDocs}.
+Podatki za učenje so ustvarjeni z jezikovnim modelom in niso ročno pregledani, MLflow pa je
+dosegljiv le v lokalnem omrežju in nima prijave, zato ga lahko uporablja vsak v tem omrežju.
+
+Višji stopnji zrelosti bi sistem približalo samodejno uvajanje, pri katerem bi cevovod novo
+različico modela, ki je boljša od trenutne, sam odobril in namestil, nova
+različica podatkov pa bi sama sprožila ponovno učenje.
+Spremljanje bi lahko poleg metrik strežnika zajelo še kakovost odgovorov, ocene uporabnikov v
+Open WebUI pa bi se lahko vračale v podatke za učenje.

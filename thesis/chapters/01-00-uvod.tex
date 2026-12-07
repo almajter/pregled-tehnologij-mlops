@@ -1,2 +1,25 @@
 \chapter{Uvod}
 
+Sistem strojnega učenja poleg programske kode sestavljata še podatki in model, ki se s časom
+spreminjata.
+Model je treba zato po razvoju tudi namestiti in ga ob novih podatkih ponovno naučiti, kar brez
+avtomatizacije zahteva veliko ročnega dela~\cite{Kazmierczak2020}.
+MLOps to delo avtomatizira z načeli in tehničnimi komponentami, ki razvoj modelov povežejo z
+njihovim delovanjem~\cite{Kreuzberger2023}.
+
+Za vsako od teh komponent obstaja veliko odprtokodnih in komercialnih tehnologij, ki se med seboj
+delno prekrivajo, zato ni očitno, katere izbrati in kako jih povezati v delujoč sistem.
+Izbira je še težja pri velikih jezikovnih modelih, ki jih navadno ne učimo od začetka, ampak jih
+fino prilagodimo, njihova strežba pa zahteva veliko računskih virov~\cite{DiazDeArcaya2024}.
+
+Diplomsko delo zato pregleda načela MLOps in tehnologije, ki jih podpirajo, ter preveri, ali je
+izbrane tehnologije mogoče povezati v delujoč sistem na lastni strojni opremi.
+Kot primer uporabe z metodo LoRA fino prilagodimo slovenski jezikovni model GaMS-2B-Instruct, da
+se vede kot sokratski tutor, ki učencu ne pove odgovora, ampak ga vodi, da do njega pride sam.
+Celoten sistem teče v gruči OKD z eno grafično kartico in je opisan v javnem
+repozitoriju~\cite{ProjectRepo}.
+
+Poglavje~\ref{poglavje:principi} predstavi načela in arhitekturo MLOps, na katerih temelji pregled
+tehnologij po komponentah v poglavju~\ref{poglavje:tehnologije}.
+Te tehnologije v poglavju~\ref{poglavje:tutor} povežemo v primer uporabe, zaključek pa povzame,
+katera načela sistem podpira, in navede njegove omejitve.

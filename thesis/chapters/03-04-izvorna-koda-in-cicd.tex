@@ -2,12 +2,11 @@
 \label{razdelek:cicd}
 
 Repozitorij izvorne kode (komponenta C2) hrani programsko kodo modelov, nalog cevovoda in storitev
-za strežbo, komponenta CI/CD (C1) pa skrbi za gradnjo, testiranje, dostavo in namestitev.
-Ob spremembi kode v repozitoriju samodejno sproži gradnjo, testiranje in dostavo.
+za strežbo, komponenta CI/CD (C1) pa ob spremembi kode v repozitoriju samodejno sproži gradnjo, testiranje,
+dostavo in namestitev.
 Pri MLOps se poleg aplikacij gradijo tudi vsebniške slike nalog cevovoda, sam cevovod strojnega
 učenja in storitve za strežbo modelov~\cite{Kreuzberger2023} (razdelek~\ref{razdelek:arhitektura}).
-V tem razdelku so opisani sistem Git, orodje CI/CD GitHub Actions in orodje za neprekinjeno
-dostavo Argo CD.
+
 
 \subsection{Git}
 
@@ -37,14 +36,14 @@ V arhitekturi MLOps lahko GitHub Actions ob potrditvi preveri in testira kodo, z
 slike nalog cevovoda in cevovod KFP prevede v datoteko YAML.
 Ker ga je mogoče sprožiti tudi prek programskega vmesnika, ga lahko zažene drug sistem, na primer
 komponenta za spremljanje.
+Podobno deluje GitLab CI, ki je vgrajen v storitev GitLab in poteke dela zapisuje v datoteki
+\texttt{.gitlab-ci.yml}~\cite{GitLabCI}.
 
 \subsection{Argo CD}
 
-GitOps je pristop k upravljanju sistemov, pri katerem je želeno stanje sistema zapisano
-deklarativno in shranjeno z različicami v repozitoriju Git~\cite{ArgoCD}.
-
 Argo CD je deklarativno orodje za neprekinjeno dostavo v okolje Kubernetes, ki deluje po pristopu
-GitOps.
+GitOps, pri katerem je želeno stanje sistema zapisano deklarativno in shranjeno z različicami v
+repozitoriju Git~\cite{ArgoCD}.
 Kot vir želenega stanja uporablja repozitorij Git z manifesti Kubernetes, ki so lahko zapisani
 kot datoteke YAML ali pripravljeni z orodjema Helm in Kustomize.
 Želeno stanje neprekinjeno primerja z dejanskim stanjem v gruči ter odstopanja prikaže ali jih
@@ -58,3 +57,5 @@ Orodje za neprekinjeno integracijo tako zgradi in testira artefakte ter novo raz
 repozitorij z manifesti, Argo CD pa jo nato samodejno namesti.
 Vsaka sprememba nameščenega modela je s tem zabeležena kot potrditev v repozitoriju, kar
 podpira upravljanje različic (P4) in sledljivost~\cite{Kreuzberger2023}.
+Za razliko od orodja za neprekinjeno integracijo Argo CD teče v gruči, zato je namenjen le sistemom
+v okolju Kubernetes~\cite{GitHubActions,ArgoCD}.

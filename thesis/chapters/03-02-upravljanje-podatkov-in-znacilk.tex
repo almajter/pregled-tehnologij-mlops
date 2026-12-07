@@ -8,12 +8,9 @@ shramb~\cite{Kreuzberger2023}.
 Fino prilagajanje LLM zahteva predvsem upravljanje podatkovnih zbirk za učenje, vključno
 z njihovo pripravo in sledenjem različicam~\cite{DiazDeArcaya2024}.
 
-Upravljanje različic podatkov podpira ponovljivost učenja ne glede na to, ali sistem uporablja
-shrambo značilk.
-V tem razdelku sta zato najprej predstavljeni orodji DVC in lakeFS, ki podpirata ponovljivost (P3)
-in upravljanje različic (P4), nato pa še shramba značilk Feast.
-Orodji za upravljanje različic podatkov in shramba značilk opravljajo različne naloge ter se lahko
-v istem sistemu dopolnjujejo.
+Upravljanje različic podatkov podpira ponovljivost (P3) in upravljanje različic (P4) ne glede na to,
+ali sistem uporablja shrambo značilk, zato sta najprej opisani orodji DVC in lakeFS, nato pa še
+shramba značilk Feast, s katero se lahko v istem sistemu dopolnjujeta.
 
 \subsection{DVC}
 
@@ -48,8 +45,8 @@ druge veje.
 Po preverjanju kakovosti podatkov lahko spremembe združimo z glavno vejo~\cite{LakeFSDocs}.
 
 lakeFS je združljiv z vmesnikom storitve S3, kar olajša njegovo vključitev v obstoječa okolja za
-obdelavo in shranjevanje podatkov.
-Njegova zmogljivost ni odvisna od velikosti podatkovnega jezera~\cite{LakeFSDocs}.
+obdelavo in shranjevanje podatkov, njegova zmogljivost pa ni odvisna od velikosti podatkovnega
+jezera~\cite{LakeFSDocs}.
 
 Izbira med DVC in lakeFS je odvisna predvsem od obstoječe infrastrukture, načina dostopa do
 podatkov in zahtev glede njihovega upravljanja.
@@ -61,12 +58,16 @@ Tako je mogoče za vsak model ugotoviti, na katerih podatkih je bil naučen.
 \subsection{Feast}
 
 Feast je odprtokodna shramba značilk.
-Sestavljata jo nesprotna shramba (angl.\ \textit{offline store}), iz katere se pridobivajo
-zgodovinske vrednosti značilk za učenje modelov in paketno napovedovanje, in sprotna shramba
-(angl.\ \textit{online store}), ki značilke z nizko zakasnitvijo zagotavlja nameščenemu modelu.
+Sestavljata jo nesprotna shramba, iz katere se pridobivajo
+zgodovinske vrednosti značilk za učenje modelov in paketno napovedovanje, in sprotna shramba, ki značilke z nizko zakasnitvijo zagotavlja nameščenemu modelu.
 Feast vrednosti značilk iz nesprotne shrambe prenaša v sprotno shrambo, vanjo pa je
 mogoče zapisovati tudi značilke iz podatkovnih tokov~\cite{FeastDocs}.
 Značilke so tako opredeljene enkrat in uporabljene enako pri učenju in pri
 napovedovanju~\cite{Kazmierczak2020}.
 Za dostop do značilk ponuja knjižnico za Python in strežnik značilk z vmesnikoma REST in
 gRPC~\cite{FeastDocs}.
+
+Feast se od DVC in lakeFS razlikuje po namenu, saj značilke zagotavlja tudi nameščenemu modelu med
+napovedovanjem, orodji za upravljanje različic pa skrbita le za podatke pri učenju.
+Pri finem prilagajanju LLM so podatki zbirke besedil, zato shramba značilk tu ni potrebna in
+zadošča eno od teh dveh orodij~\cite{DiazDeArcaya2024}.

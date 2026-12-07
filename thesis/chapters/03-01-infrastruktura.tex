@@ -3,11 +3,9 @@
 
 Pri infrastrukturi za učenje (C5) je priporočljivo, da je razširljiva in porazdeljena, za kar se v
 praksi uporablja platforma Kubernetes ali njene distribucije~\cite{Kreuzberger2023}.
-Kubernetes strežnike poveže v gručo in nanje razporeja aplikacije v vsebnikih glede na njihove
-zahteve po procesorju in pomnilniku~\cite{KubernetesDocs}.
-V gruči tečejo tudi tehnologije za orkestracijo cevovodov (C3) in strežbo modelov (C8), zato je
-Kubernetes vmesni sloj med računskimi viri in tehnologijami MLOps.
-V tem razdelku so najprej opisani vsebniki in Kubernetes, nato pa še njegove distribucije.
+Kubernetes strežnike poveže v gručo~\cite{KubernetesDocs}, v kateri tečejo tudi tehnologije za
+orkestracijo cevovodov (C3) in strežbo modelov (C8), zato je vmesni sloj med računskimi viri in
+tehnologijami MLOps.
 
 \subsection{Vsebniki in Kubernetes}
 \label{razdelek:vsebniki}
@@ -28,16 +26,16 @@ vsebnike znova zažene ali zamenja, število primerkov aplikacije pa lahko samod
 obremenitvi.
 Poleg stalno delujočih storitev, kot je strežba modela, upravlja tudi paketne naloge, kot je
 učenje modela.
-Kubernetes je mogoče razširiti brez spreminjanja njegove izvorne kode.
-Na tem temeljijo operatorji (angl.\ \textit{operators}), razširitve, ki z lastnimi vrstami virov
+Kubernetes je mogoče razširiti tudi brez spreminjanja njegove izvorne kode, na čemer temeljijo
+operatorji (angl.\ \textit{operators}), razširitve, ki z lastnimi vrstami virov
 upravljajo posamezne aplikacije~\cite{KubernetesDocs}.
 
 Kubernetes ne izvaja vnaprej določenega zaporedja nalog, temveč z neodvisnimi nadzornimi procesi
 dejansko stanje usklajuje z želenim, zato ne sodi h komponenti C3~\cite{KubernetesDocs}.
 Zaporedje nalog cevovoda določajo tehnologije za orkestracijo
 (razdelek~\ref{razdelek:orkestracija}), ki posamezne naloge izvajajo kot vsebnike v gruči.
-
-Kubernetes grafične procesne enote (GPU) podpira prek vtičnikov naprav (angl.\ \textit{device
+Naloge, ki tečejo kot vsebniki, lahko uporabljajo tudi grafične procesne enote (GPU), ki jih
+Kubernetes podpira prek vtičnikov naprav (angl.\ \textit{device
 plugin}), ki jih zagotavljajo proizvajalci GPU~\cite{KubernetesDocs}.
 
 \subsection{Red Hat OpenShift in OKD}
@@ -64,6 +62,7 @@ CoreOS.
 OKD prav tako dopolnjuje Kubernetes z orodji za razvoj in upravljanje, med drugim z vgrajenim
 registrom vsebniških slik, spremljanjem na osnovi Prometheusa in katalogom
 operatorjev~\cite{OKD}.
-
-Le minimalno delujočo gručo Kubernetes, brez dodatkov, kot sta nadzorna plošča in spremljanje,
-postavi orodje kubeadm~\cite{KubernetesDocs}.
+Nasprotno orodje kubeadm postavi le minimalno delujočo gručo Kubernetes, brez dodatkov, kot sta
+nadzorna plošča in spremljanje~\cite{KubernetesDocs}, zato je sam Kubernetes primeren, kadar želimo
+gručo sestaviti iz izbranih dodatkov sami, OpenShift in OKD pa, kadar želimo, da so ti dodatki že
+vključeni.
